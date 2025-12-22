@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { collection, onSnapshot } from 'firebase/firestore';
 import Card from '../components/ui/Card';
@@ -71,33 +71,38 @@ export default function Clients() {
     };
   }, [user, showToast]);
   
-  // Calculate case count for each client (use clientId for accurate matching)
-  const clientsWithCaseCount = clients.map(client => {
-    const caseCount = cases.filter(caseItem => 
-      caseItem.clientId === client.id || caseItem.clientName === client.fullName
-    ).length;
-    return {
-      ...client,
-      caseCount
-    };
-  });
-
-  const filteredClients = clientsWithCaseCount
-    .filter(client => 
-      (client.fullName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (client.email || '').toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .sort((a, b) => {
-      let comparison = 0;
-      if (sortBy === 'name') {
-        comparison = (a.fullName || '').localeCompare(b.fullName || '');
-      } else if (sortBy === 'cases') {
-        comparison = (b.caseCount || 0) - (a.caseCount || 0);
-      } else if (sortBy === 'status') {
-        comparison = a.status.localeCompare(b.status);
-      }
-      return sortOrder === 'asc' ? comparison : -comparison;
+  // Calculate case count for each client (use clientId for accurate matching) - memoized
+  const clientsWithCaseCount = useMemo(() => {
+    return clients.map(client => {
+      const caseCount = cases.filter(caseItem => 
+        caseItem.clientId === client.id || caseItem.clientName === client.fullName
+      ).length;
+      return {
+        ...client,
+        caseCount
+      };
     });
+  }, [clients, cases]);
+
+  // Filtered and sorted clients - memoized
+  const filteredClients = useMemo(() => {
+    return clientsWithCaseCount
+      .filter(client => 
+        (client.fullName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (client.email || '').toLowerCase().includes(searchTerm.toLowerCase())
+      )
+      .sort((a, b) => {
+        let comparison = 0;
+        if (sortBy === 'name') {
+          comparison = (a.fullName || '').localeCompare(b.fullName || '');
+        } else if (sortBy === 'cases') {
+          comparison = (b.caseCount || 0) - (a.caseCount || 0);
+        } else if (sortBy === 'status') {
+          comparison = a.status.localeCompare(b.status);
+        }
+        return sortOrder === 'asc' ? comparison : -comparison;
+      });
+  }, [clientsWithCaseCount, searchTerm, sortBy, sortOrder]);
   
   const handleSort = (field) => {
     if (sortBy === field) {
@@ -207,27 +212,49 @@ export default function Clients() {
       return;
     }
     
-    try {
-      const clientData = {
-        fullName: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        status: formData.status,
-      };
+    const clientData = {
+      fullName: formData.fullName,
+      email: formData.email,
+      phone: formData.phone,
+      status: formData.status,
+    };
 
-      if (editingClient) {
-        // Update existing client via backend API
+    if (editingClient) {
+      // Optimistic update: Update client in UI immediately
+      const updatedClient = { ...editingClient, ...clientData };
+      setClients(clients.map(c => c.id === editingClient.id ? updatedClient : c));
+      handleCloseModal();
+      showToast('Updating client...', 'info');
+      
+      try {
         await api.clients.update(editingClient.id, clientData);
         showToast('Client updated successfully', 'success');
-      } else {
-        // Create new client via backend API
-        await api.clients.create(clientData);
-        showToast('Client added successfully', 'success');
+      } catch (error) {
+        console.error('Error updating client:', error);
+        // Rollback optimistic update on error
+        setClients(clients.map(c => c.id === editingClient.id ? editingClient : c));
+        showToast(error.message || 'Error updating client', 'error');
       }
+    } else {
+      // Optimistic update: Add client to UI immediately with temporary ID
+      const tempId = `temp-${Date.now()}`;
+      const newClient = { id: tempId, ...clientData, caseCount: 0 };
+      setClients([...clients, newClient]);
       handleCloseModal();
-    } catch (error) {
-      console.error('Error saving client:', error);
-      showToast(error.message || 'Error saving client', 'error');
+      showToast('Adding client...', 'info');
+      
+      try {
+        const response = await api.clients.create(clientData);
+        const createdClient = response.data?.client || { id: response.data?.id || tempId, ...clientData, caseCount: 0 };
+        // Replace temporary client with real one
+        setClients(clients.map(c => c.id === tempId ? createdClient : c));
+        showToast('Client added successfully', 'success');
+      } catch (error) {
+        console.error('Error creating client:', error);
+        // Rollback optimistic update on error
+        setClients(clients.filter(c => c.id !== tempId));
+        showToast(error.message || 'Error adding client', 'error');
+      }
     }
   };
   

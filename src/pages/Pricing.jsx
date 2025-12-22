@@ -1,11 +1,53 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { useEffect } from 'react'; // Add this
-import { Check, Sparkles, ArrowLeft } from 'lucide-react';
+import { useEffect } from 'react';
+import { Check, Sparkles, ArrowLeft, X } from 'lucide-react';
 import Button from '../components/ui/Button';
 
+const plans = [
+  {
+    name: 'Basic',
+    price: 9,
+    description: 'Perfect for solo practitioners getting started',
+    features: [
+      { text: 'Up to 10 Clients', included: true },
+      { text: 'Up to 10 Cases', included: true },
+      { text: '50 Documents storage', included: true },
+      { text: '5 Document Templates', included: true },
+      { text: '10 Active Reminders at a time', included: true },
+      { text: 'Email Notifications', included: false },
+      { text: 'Priority customer support', included: true },
+    ],
+    popular: false,
+  },
+  {
+    name: 'Professional',
+    price: 19,
+    description: 'Ideal for growing law firms and teams',
+    features: [
+      { text: 'Unlimited Clients', included: true },
+      { text: 'Unlimited Cases', included: true },
+      { text: 'Unlimited Documents storage', included: true },
+      { text: 'Unlimited Document Templates', included: true },
+      { text: 'Unlimited Active Reminders', included: true },
+      { text: 'Email Notifications', included: true },
+      { text: 'Priority customer support', included: true },
+    ],
+    popular: true,
+  },
+];
+
+const comparisonFeatures = [
+  { name: 'Clients', basic: 'Up to 10', professional: 'Unlimited' },
+  { name: 'Cases', basic: 'Up to 10', professional: 'Unlimited' },
+  { name: 'Documents Storage', basic: '50', professional: 'Unlimited' },
+  { name: 'Document Templates', basic: '5', professional: 'Unlimited' },
+  { name: 'Active Reminders', basic: '10 at a time', professional: 'Unlimited' },
+  { name: 'Email Notifications', basic: false, professional: true },
+  { name: 'Priority customer support', basic: true, professional: true },
+];
+
 export default function Pricing() {
-  // Scroll to top when component mounts
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -37,7 +79,7 @@ export default function Pricing() {
 
       {/* Main Content */}
       <div className="pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           {/* Back Button */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -62,77 +104,135 @@ export default function Pricing() {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-full mb-4 sm:mb-6">
               <Sparkles size={18} className="text-purple-600" />
-              <span className="text-sm sm:text-base font-medium text-purple-700">Free for Now</span>
+              <span className="text-sm sm:text-base font-medium text-purple-700">14-Day Free Trial</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-gray-900 leading-tight mb-4 sm:mb-6">
-              Pricing
+              Simple, Transparent
               <span className="block bg-gradient-to-r from-[#4F46E5] to-[#9333EA] bg-clip-text text-transparent">
-                Coming Soon
+                Pricing
               </span>
             </h1>
             <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              We're currently offering Lawzy completely free while we build and refine our platform. 
-              Stay tuned for exciting pricing plans coming soon!
+              Choose the plan that fits your practice. Start with a 14-day free trial—no credit card required.
             </p>
           </motion.div>
 
-          {/* Coming Soon Card */}
+          {/* Pricing Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-12 sm:mb-16 max-w-5xl mx-auto">
+            {plans.map((plan, index) => (
+              <motion.div
+                key={plan.name}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 + index * 0.1, duration: 0.6 }}
+                className={`relative bg-white rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl border-2 ${
+                  plan.popular
+                    ? 'border-primary-end scale-105 md:scale-110'
+                    : 'border-gray-100'
+                }`}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <span className="bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white px-4 py-1 rounded-full text-sm font-semibold">
+                      Most Popular
+                    </span>
+                  </div>
+                )}
+                <div className="text-center mb-6">
+                  <h3 className="text-2xl sm:text-3xl font-heading font-bold text-gray-900 mb-2">
+                    {plan.name}
+                  </h3>
+                  <p className="text-sm sm:text-base text-gray-600 mb-4">{plan.description}</p>
+                  <div className="flex items-baseline justify-center gap-2">
+                    <span className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900">${plan.price}</span>
+                    <span className="text-gray-600">/month</span>
+                  </div>
+                </div>
+                <ul className="space-y-3 sm:space-y-4 mb-8">
+                  {plan.features.map((feature, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      {feature.included ? (
+                        <div className="w-5 h-5 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#9333EA] flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <Check size={14} className="text-white" />
+                        </div>
+                      ) : (
+                        <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <X size={14} className="text-gray-400" />
+                        </div>
+                      )}
+                      <span className={`text-sm sm:text-base ${feature.included ? 'text-gray-700' : 'text-gray-400'}`}>
+                        {feature.text}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/signup" className="block">
+                  <Button
+                    className={`w-full py-3 sm:py-4 text-base sm:text-lg font-semibold ${
+                      plan.popular
+                        ? 'bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white'
+                        : ''
+                    }`}
+                    variant={plan.popular ? undefined : 'outline'}
+                  >
+                    Start Free Trial
+                  </Button>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Comparison Table */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-            className="bg-white rounded-2xl p-8 sm:p-10 lg:p-12 shadow-xl border border-gray-100 mb-8 sm:mb-12"
+            transition={{ delay: 0.4, duration: 0.6 }}
+            className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl border border-gray-100 mb-8 sm:mb-12"
           >
-            <div className="text-center">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-6 sm:mb-8 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#9333EA] flex items-center justify-center shadow-lg">
-                <Sparkles size={40} className="sm:w-12 sm:h-12 text-white" />
-              </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-gray-900 mb-4 sm:mb-6">
-                Free for Now
-              </h2>
-              <p className="text-base sm:text-lg text-gray-600 mb-6 sm:mb-8 max-w-2xl mx-auto">
-                Enjoy all features of Lawzy completely free while we prepare our pricing plans. 
-                No credit card required, no hidden fees.
-              </p>
-              
-              {/* Features List */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-8 sm:mb-10 text-left max-w-2xl mx-auto">
-                {[
-                  'Unlimited Clients',
-                  'Unlimited Cases',
-                  'Document Storage',
-                  'Smart Reminders',
-                  'Email Notifications',
-                  'Document Templates',
-                ].map((feature, index) => (
-                  <motion.div
-                    key={feature}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + index * 0.1 }}
-                    className="flex items-center gap-3"
-                  >
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#9333EA] flex items-center justify-center flex-shrink-0">
-                      <Check size={14} className="text-white" />
-                    </div>
-                    <span className="text-sm sm:text-base text-gray-700 font-medium">{feature}</span>
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-                <Link to="/signup">
-                  <Button className="w-full sm:w-auto px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold">
-                    Get Started Free
-                  </Button>
-                </Link>
-                <Link to="/login">
-                  <Button variant="outline" className="w-full sm:w-auto px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold">
-                    Login to Your Account
-                  </Button>
-                </Link>
-              </div>
+            <h2 className="text-2xl sm:text-3xl font-heading font-bold text-gray-900 text-center mb-6 sm:mb-8">
+              Compare Plans
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-200">
+                    <th className="text-left py-4 px-4 font-semibold text-gray-900">Feature</th>
+                    <th className="text-center py-4 px-4 font-semibold text-gray-900">Basic</th>
+                    <th className="text-center py-4 px-4 font-semibold text-gray-900">Professional</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparisonFeatures.map((feature, index) => (
+                    <tr key={index} className="border-b border-gray-100">
+                      <td className="py-4 px-4 text-sm sm:text-base text-gray-700 font-medium">
+                        {feature.name}
+                      </td>
+                      <td className="py-4 px-4 text-center">
+                        {typeof feature.basic === 'boolean' ? (
+                          feature.basic ? (
+                            <Check className="w-5 h-5 text-status-success mx-auto" />
+                          ) : (
+                            <X className="w-5 h-5 text-gray-300 mx-auto" />
+                          )
+                        ) : (
+                          <span className="text-sm sm:text-base text-gray-700">{feature.basic}</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 text-center">
+                        {typeof feature.professional === 'boolean' ? (
+                          feature.professional ? (
+                            <Check className="w-5 h-5 text-status-success mx-auto" />
+                          ) : (
+                            <X className="w-5 h-5 text-gray-300 mx-auto" />
+                          )
+                        ) : (
+                          <span className="text-sm sm:text-base text-gray-700">{feature.professional}</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </motion.div>
 
@@ -140,30 +240,24 @@ export default function Pricing() {
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-            className="bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 rounded-2xl p-6 sm:p-8 lg:p-10 border border-purple-100"
+            transition={{ delay: 0.5, duration: 0.6 }}
+            className="bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 rounded-2xl p-6 sm:p-8 lg:p-10 border border-purple-100 text-center"
           >
-            <div className="text-center">
-              <h3 className="text-xl sm:text-2xl font-heading font-bold text-gray-900 mb-3 sm:mb-4">
-                What to Expect
-              </h3>
-              <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6 max-w-2xl mx-auto">
-                We're working on flexible pricing plans that will suit solo practitioners and small law firms. 
-                Pricing will be transparent, affordable, and designed with your needs in mind.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-sm sm:text-base text-gray-700">
-                <div className="flex items-center gap-2">
-                  <Check size={18} className="text-purple-600" />
-                  <span>Transparent Pricing</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check size={18} className="text-purple-600" />
-                  <span>No Surprises</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check size={18} className="text-purple-600" />
-                  <span>Cancel Anytime</span>
-                </div>
+            <h3 className="text-xl sm:text-2xl font-heading font-bold text-gray-900 mb-3 sm:mb-4">
+              All plans include
+            </h3>
+            <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-sm sm:text-base text-gray-700">
+              <div className="flex items-center gap-2">
+                <Check size={18} className="text-purple-600" />
+                <span>14-day free trial</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Check size={18} className="text-purple-600" />
+                <span>No credit card required</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Check size={18} className="text-purple-600" />
+                <span>Cancel anytime</span>
               </div>
             </div>
           </motion.div>

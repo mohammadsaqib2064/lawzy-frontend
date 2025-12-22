@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { collection, onSnapshot } from 'firebase/firestore';
 import Card from '../components/ui/Card';
@@ -115,24 +115,27 @@ export default function Cases() {
     };
   }, [user, showToast]);
 
-  const filteredCases = cases
-    .filter(caseItem => {
-      const matchesSearch = caseItem.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           (caseItem.clientName || '').toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesStatus = statusFilter === 'all' || caseItem.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    })
-    .sort((a, b) => {
-      let comparison = 0;
-      if (sortBy === 'title') {
-        comparison = a.title.localeCompare(b.title);
-      } else if (sortBy === 'deadline') {
-        comparison = new Date(a.deadline || 0) - new Date(b.deadline || 0);
-      } else if (sortBy === 'status') {
-        comparison = a.status.localeCompare(b.status);
-      }
-      return sortOrder === 'asc' ? comparison : -comparison;
-    });
+  // Filtered and sorted cases - memoized
+  const filteredCases = useMemo(() => {
+    return cases
+      .filter(caseItem => {
+        const matchesSearch = caseItem.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                             (caseItem.clientName || '').toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesStatus = statusFilter === 'all' || caseItem.status === statusFilter;
+        return matchesSearch && matchesStatus;
+      })
+      .sort((a, b) => {
+        let comparison = 0;
+        if (sortBy === 'title') {
+          comparison = a.title.localeCompare(b.title);
+        } else if (sortBy === 'deadline') {
+          comparison = new Date(a.deadline || 0) - new Date(b.deadline || 0);
+        } else if (sortBy === 'status') {
+          comparison = a.status.localeCompare(b.status);
+        }
+        return sortOrder === 'asc' ? comparison : -comparison;
+      });
+  }, [cases, searchTerm, statusFilter, sortBy, sortOrder]);
   
   const handleSort = (field) => {
     if (sortBy === field) {
@@ -270,69 +273,97 @@ export default function Cases() {
       return;
     }
     
-    try {
-      // Find clientId from clientName
-      const selectedClient = clients.find(c => c.fullName === formData.clientName);
-      
-      const caseData = {
-        title: formData.title,
-        clientId: selectedClient?.id || null,
-        clientName: formData.clientName || null, // Send clientName to backend
-        status: formData.status,
-        priority: formData.priority,
-        description: formData.description || '',
-        nextHearingDate: formData.deadline || null,
-      };
+    // Find clientId from clientName
+    const selectedClient = clients.find(c => c.fullName === formData.clientName);
+    
+    const caseData = {
+      title: formData.title,
+      clientId: selectedClient?.id || null,
+      clientName: formData.clientName || null,
+      status: formData.status,
+      priority: formData.priority,
+      description: formData.description || '',
+      nextHearingDate: formData.deadline || null,
+    };
 
-      let createdCaseId = null;
+    let createdCaseId = null;
+    
+    if (editingCase) {
+      // Optimistic update: Update case in UI immediately
+      const updatedCase = { 
+        ...editingCase, 
+        ...caseData,
+        deadline: formData.deadline || editingCase.deadline,
+      };
+      setCases(cases.map(c => c.id === editingCase.id ? updatedCase : c));
+      handleCloseModal();
+      showToast('Updating case...', 'info');
+      createdCaseId = editingCase.id;
       
-      if (editingCase) {
+      try {
         await api.cases.update(editingCase.id, caseData);
-        createdCaseId = editingCase.id;
         showToast('Case updated successfully', 'success');
-      } else {
+      } catch (error) {
+        console.error('Error updating case:', error);
+        // Rollback optimistic update on error
+        setCases(cases.map(c => c.id === editingCase.id ? editingCase : c));
+        showToast(error.message || 'Error updating case', 'error');
+        return;
+      }
+    } else {
+      // Optimistic update: Add case to UI immediately with temporary ID
+      const tempId = `temp-${Date.now()}`;
+      const newCase = { 
+        id: tempId, 
+        ...caseData,
+        deadline: formData.deadline || '',
+        createdAt: { toDate: () => new Date() },
+      };
+      setCases([...cases, newCase]);
+      handleCloseModal();
+      showToast('Creating case...', 'info');
+      
+      try {
         const response = await api.cases.create(caseData);
         createdCaseId = response.data?.case?.id || null;
+        const createdCase = response.data?.case || { id: createdCaseId || tempId, ...caseData };
+        // Replace temporary case with real one
+        setCases(cases.map(c => c.id === tempId ? createdCase : c));
         showToast('Case created successfully', 'success');
+      } catch (error) {
+        console.error('Error creating case:', error);
+        // Rollback optimistic update on error
+        setCases(cases.filter(c => c.id !== tempId));
+        showToast(error.message || 'Error creating case', 'error');
+        return;
       }
+    }
 
-      // Create reminder if checkbox is checked and deadline exists
-      if (createReminder && formData.deadline && createdCaseId) {
-        try {
-          // Generate reminder title (use custom if provided, otherwise use case title directly - no prefix)
-          const reminderTitleText = reminderTitle.trim() || formData.title;
-          
-          // Generate reminder description (use custom if provided, otherwise use case description)
-          const reminderDescText = reminderDescription.trim() || formData.description || '';
-          
-          // Create dueDate from date and time
-          const dueDate = new Date(`${formData.deadline}T${reminderTime}`).toISOString();
-          
-          const reminderData = {
-            title: reminderTitleText,
-            date: formData.deadline,
-            time: reminderTime,
-            priority: formData.priority,
-            description: reminderDescText,
-            caseId: createdCaseId,
-            clientId: selectedClient?.id || null,
-            status: 'upcoming',
-            dueDate: dueDate,
-          };
+    // Create reminder if checkbox is checked and deadline exists
+    if (createReminder && formData.deadline && createdCaseId) {
+      try {
+        const reminderTitleText = reminderTitle.trim() || formData.title;
+        const reminderDescText = reminderDescription.trim() || formData.description || '';
+        const dueDate = new Date(`${formData.deadline}T${reminderTime}`).toISOString();
+        
+        const reminderData = {
+          title: reminderTitleText,
+          date: formData.deadline,
+          time: reminderTime,
+          priority: formData.priority,
+          description: reminderDescText,
+          caseId: createdCaseId,
+          clientId: selectedClient?.id || null,
+          status: 'upcoming',
+          dueDate: dueDate,
+        };
 
-          await api.reminders.create(reminderData);
-          showToast('Case and reminder created successfully', 'success');
-        } catch (reminderError) {
-          console.error('Error creating reminder:', reminderError);
-          // Don't fail the whole operation if reminder creation fails
-          showToast('Case saved, but reminder creation failed. You can create it manually.', 'warning');
-        }
+        await api.reminders.create(reminderData);
+        showToast('Case and reminder created successfully', 'success');
+      } catch (reminderError) {
+        console.error('Error creating reminder:', reminderError);
+        showToast('Case saved, but reminder creation failed. You can create it manually.', 'warning');
       }
-      
-      handleCloseModal();
-    } catch (error) {
-      console.error('Error saving case:', error);
-      showToast(error.message || 'Error saving case', 'error');
     }
   };
   

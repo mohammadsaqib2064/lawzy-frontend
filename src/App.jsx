@@ -1,25 +1,38 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastProvider } from './components/ui/Toast';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import ForgotPassword from './pages/ForgotPassword';
-import Landing from './pages/Landing';
-import Pricing from './pages/Pricing';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
-import Features from './pages/Features';
-import Dashboard from './pages/Dashboard';
-import Clients from './pages/Clients';
-import Cases from './pages/Cases';
-import Documents from './pages/Documents';
-import Reminders from './pages/Reminders';
-import Settings from './pages/Settings';
 import ScrollToTop from './components/ScrollToTop';
-import Contact from './pages/Contact';
-import Feedback from './pages/Feedback';
+
+// Lazy load all pages for code splitting
+const Login = lazy(() => import('./pages/Login'));
+const Signup = lazy(() => import('./pages/Signup'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const Landing = lazy(() => import('./pages/Landing'));
+const Pricing = lazy(() => import('./pages/Pricing'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Terms = lazy(() => import('./pages/Terms'));
+const Features = lazy(() => import('./pages/Features'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Clients = lazy(() => import('./pages/Clients'));
+const Cases = lazy(() => import('./pages/Cases'));
+const Documents = lazy(() => import('./pages/Documents'));
+const Reminders = lazy(() => import('./pages/Reminders'));
+const Settings = lazy(() => import('./pages/Settings'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Feedback = lazy(() => import('./pages/Feedback'));
+
+// Page loader component
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="text-center">
+      <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-end"></div>
+      <p className="mt-2 text-sm text-gray-600">Loading...</p>
+    </div>
+  </div>
+);
 
 function App() {
   return (
@@ -29,15 +42,51 @@ function App() {
           <ScrollToTop />
           <Routes>
             {/* Public routes */}
-            <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/pricing" element={<Pricing />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/features" element={<Features />} />
-            <Route path="/contact" element={<Contact />} />
+            <Route path="/" element={
+              <Suspense fallback={<PageLoader />}>
+                <Landing />
+              </Suspense>
+            } />
+            <Route path="/login" element={
+              <Suspense fallback={<PageLoader />}>
+                <Login />
+              </Suspense>
+            } />
+            <Route path="/signup" element={
+              <Suspense fallback={<PageLoader />}>
+                <Signup />
+              </Suspense>
+            } />
+            <Route path="/forgot-password" element={
+              <Suspense fallback={<PageLoader />}>
+                <ForgotPassword />
+              </Suspense>
+            } />
+            <Route path="/pricing" element={
+              <Suspense fallback={<PageLoader />}>
+                <Pricing />
+              </Suspense>
+            } />
+            <Route path="/privacy" element={
+              <Suspense fallback={<PageLoader />}>
+                <Privacy />
+              </Suspense>
+            } />
+            <Route path="/terms" element={
+              <Suspense fallback={<PageLoader />}>
+                <Terms />
+              </Suspense>
+            } />
+            <Route path="/features" element={
+              <Suspense fallback={<PageLoader />}>
+                <Features />
+              </Suspense>
+            } />
+            <Route path="/contact" element={
+              <Suspense fallback={<PageLoader />}>
+                <Contact />
+              </Suspense>
+            } />
             
             {/* Protected routes */}
             <Route path="/*" element={
@@ -45,37 +94,51 @@ function App() {
                 <Routes>
                   <Route path="/dashboard" element={
                     <ProtectedRoute>
-                      <Dashboard />
+                      <Suspense fallback={<PageLoader />}>
+                        <Dashboard />
+                      </Suspense>
                     </ProtectedRoute>
                   } />
                   <Route path="/clients" element={
                     <ProtectedRoute>
-                      <Clients />
+                      <Suspense fallback={<PageLoader />}>
+                        <Clients />
+                      </Suspense>
                     </ProtectedRoute>
                   } />
                   <Route path="/cases" element={
                     <ProtectedRoute>
-                      <Cases />
+                      <Suspense fallback={<PageLoader />}>
+                        <Cases />
+                      </Suspense>
                     </ProtectedRoute>
                   } />
                   <Route path="/documents" element={
                     <ProtectedRoute>
-                      <Documents />
+                      <Suspense fallback={<PageLoader />}>
+                        <Documents />
+                      </Suspense>
                     </ProtectedRoute>
                   } />
                   <Route path="/reminders" element={
                     <ProtectedRoute>
-                      <Reminders />
+                      <Suspense fallback={<PageLoader />}>
+                        <Reminders />
+                      </Suspense>
                     </ProtectedRoute>
                   } />
                   <Route path="/settings" element={
                     <ProtectedRoute>
-                      <Settings />
+                      <Suspense fallback={<PageLoader />}>
+                        <Settings />
+                      </Suspense>
                     </ProtectedRoute>
                   } />
                   <Route path="/feedback" element={
                     <ProtectedRoute>
-                      <Feedback />
+                      <Suspense fallback={<PageLoader />}>
+                        <Feedback />
+                      </Suspense>
                     </ProtectedRoute>
                   } />
                   {/* Fallback to avoid blank layout on unknown routes */}

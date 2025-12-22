@@ -17,5 +17,26 @@ export default defineConfig({
     sourcemap: false,
     // Chunk size optimization
     chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // React vendor chunk
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router-dom')) {
+            return 'react-vendor';
+          }
+          // Firebase vendor chunk
+          if (id.includes('node_modules/firebase')) {
+            return 'firebase-vendor';
+          }
+          // UI vendor chunk
+          if (id.includes('node_modules/framer-motion') || id.includes('node_modules/lucide-react')) {
+            return 'ui-vendor';
+          }
+        },
+      },
+    },
+  },
+  optimizeDeps: {
+    exclude: ['firebase'],
   },
 })

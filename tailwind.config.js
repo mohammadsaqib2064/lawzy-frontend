@@ -4,6 +4,28 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  safelist: [
+    // Blue colors for Settings page (Email Notifications & Password Security)
+    'bg-blue-50',
+    'bg-blue-100',
+    'bg-blue-200',
+    'bg-blue-500',
+    'bg-blue-600',
+    'bg-blue-900/20',
+    'bg-blue-900/30',
+    'bg-blue-900/50',
+    'text-blue-400',
+    'text-blue-600',
+    'border-blue-200',
+    'border-blue-800',
+    'dark:bg-blue-900/20',
+    'dark:bg-blue-900/30',
+    'dark:bg-blue-900/50',
+    'dark:text-blue-400',
+    'dark:border-blue-800',
+    'group-hover:bg-blue-200',
+    'dark:group-hover:bg-blue-900/50',
+  ],
   theme: {
     extend: {
       colors: {

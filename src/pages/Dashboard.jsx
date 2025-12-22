@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, getDocs } from 'firebase/firestore';
 import Card from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
@@ -30,129 +30,97 @@ export default function Dashboard() {
   const [recentCases, setRecentCases] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // State for counts (updated by onSnapshot listeners)
+  const [counts, setCounts] = useState({
+    clients: 0,
+    cases: 0,
+    documents: 0,
+    reminders: 0,
+    templates: 0,
+  });
+  
+  // State for cases data (for deadlines and recent cases)
+  const [casesData, setCasesData] = useState([]);
+
   useEffect(() => {
     if (!user) {
       setLoading(false);
       return;
     }
 
-    // Calculate stats from real-time collections (more accurate than userData.stats)
-    let totalClients = 0;
-    let totalCases = 0;
-    let totalDocuments = 0;
-    let totalReminders = 0;
-    let totalTemplates = 0;  // Add this
+    // Initial load: Use getDocs for faster initial data fetch
+    const fetchInitialData = async () => {
+      try {
+        const [clientsSnap, casesSnap, documentsSnap, remindersSnap, templatesSnap] = await Promise.all([
+          getDocs(collection(db, 'users', user.uid, 'clients')),
+          getDocs(collection(db, 'users', user.uid, 'cases')),
+          getDocs(collection(db, 'users', user.uid, 'documents')),
+          getDocs(collection(db, 'users', user.uid, 'reminders')),
+          getDocs(collection(db, 'users', user.uid, 'templates')),
+        ]);
 
-    const updateStats = () => {
-      setStats([
-        { label: 'Total Clients', value: totalClients.toString(), icon: Users, change: '0', trend: 'up', color: 'primary' },
-        { label: 'Total Cases', value: totalCases.toString(), icon: Briefcase, change: '0', trend: 'up', color: 'accent' },
-        { label: 'Documents', value: totalDocuments.toString(), icon: FileText, change: '0', trend: 'up', color: 'primary' },
-        { label: 'Reminders', value: totalReminders.toString(), icon: Calendar, change: '0', trend: 'up', color: 'accent' },
-        { label: 'Templates', value: totalTemplates.toString(), icon: FileText, change: '0', trend: 'up', color: 'primary' },  // Add this
-      ]);
+        // Set initial counts
+        setCounts({
+          clients: clientsSnap.size,
+          cases: casesSnap.size,
+          documents: documentsSnap.size,
+          reminders: remindersSnap.size,
+          templates: templatesSnap.size,
+        });
+
+        // Process cases data
+        const allCases = casesSnap.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data,
+            deadline: data.nextHearingDate || data.deadline || '',
+          };
+        });
+        setCasesData(allCases);
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching initial data:', error);
+        setLoading(false);
+      }
     };
 
-    // Fetch clients count
+    fetchInitialData();
+
+    // Set up real-time listeners for counts only (faster updates)
     const clientsRef = collection(db, 'users', user.uid, 'clients');
     const unsubscribeClients = onSnapshot(clientsRef, (snapshot) => {
-      totalClients = snapshot.size;
-      updateStats();
-    }, (error) => {
-      console.error('Error fetching clients:', error);
-      totalClients = 0;
-      updateStats();
+      setCounts(prev => ({ ...prev, clients: snapshot.size }));
     });
 
-    // Fetch documents count
     const documentsRef = collection(db, 'users', user.uid, 'documents');
     const unsubscribeDocuments = onSnapshot(documentsRef, (snapshot) => {
-      totalDocuments = snapshot.size;
-      updateStats();
-    }, (error) => {
-      console.error('Error fetching documents:', error);
-      totalDocuments = 0;
-      updateStats();
+      setCounts(prev => ({ ...prev, documents: snapshot.size }));
     });
 
-    // Fetch reminders count
     const remindersRef = collection(db, 'users', user.uid, 'reminders');
     const unsubscribeReminders = onSnapshot(remindersRef, (snapshot) => {
-      totalReminders = snapshot.size;
-      updateStats();
-    }, (error) => {
-      console.error('Error fetching reminders:', error);
-      totalReminders = 0;
-      updateStats();
+      setCounts(prev => ({ ...prev, reminders: snapshot.size }));
     });
 
-    // Fetch upcoming deadlines and recent cases
+    const templatesRef = collection(db, 'users', user.uid, 'templates');
+    const unsubscribeTemplates = onSnapshot(templatesRef, (snapshot) => {
+      setCounts(prev => ({ ...prev, templates: snapshot.size }));
+    });
+
+    // Real-time listener for cases (needed for deadlines and recent cases)
     const casesRef = collection(db, 'users', user.uid, 'cases');
     const unsubscribeCases = onSnapshot(casesRef, (snapshot) => {
-      totalCases = snapshot.size;
-      updateStats();
-      const now = new Date();
+      setCounts(prev => ({ ...prev, cases: snapshot.size }));
       const allCases = snapshot.docs.map(doc => {
         const data = doc.data();
         return {
           id: doc.id,
           ...data,
-          // Map nextHearingDate to deadline for frontend display
           deadline: data.nextHearingDate || data.deadline || '',
         };
       });
-      
-      // Upcoming deadlines
-      const upcoming = allCases
-        .filter(c => c.deadline && new Date(c.deadline) >= now)
-        .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
-        .slice(0, 5)
-        .map(c => {
-          const deadlineDate = new Date(c.deadline);
-          const diffTime = Math.abs(deadlineDate.getTime() - now.getTime());
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          return {
-            id: c.id,
-            case: c.title,
-            deadline: c.deadline,
-            priority: c.priority || 'medium',
-            daysLeft: diffDays
-          };
-        });
-      setUpcomingDeadlines(upcoming);
-      
-      // Recent cases (sorted by createdAt, most recent first)
-      const recent = allCases
-        .sort((a, b) => {
-          const aTime = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
-          const bTime = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
-          return bTime - aTime; // Most recent first
-        })
-        .slice(0, 5)
-        .map(c => ({
-          id: c.id,
-          title: c.title,
-          clientName: c.clientName || 'N/A',
-          status: c.status || 'active',
-          priority: c.priority || 'medium',
-          createdAt: c.createdAt
-        }));
-      setRecentCases(recent);
-      setLoading(false);
-    }, (error) => {
-      console.error('Error fetching cases:', error);
-      setLoading(false);
-    });
-
-    // Fetch templates count
-    const templatesRef = collection(db, 'users', user.uid, 'templates');
-    const unsubscribeTemplates = onSnapshot(templatesRef, (snapshot) => {
-      totalTemplates = snapshot.size;
-      updateStats();
-    }, (error) => {
-      console.error('Error fetching templates:', error);
-      totalTemplates = 0;
-      updateStats();
+      setCasesData(allCases);
     });
 
     return () => {
@@ -160,9 +128,71 @@ export default function Dashboard() {
       unsubscribeDocuments();
       unsubscribeReminders();
       unsubscribeCases();
-      unsubscribeTemplates();  // Add this
+      unsubscribeTemplates();
     };
   }, [user]);
+
+  // Memoized stats
+  const memoizedStats = useMemo(() => [
+    { label: 'Total Clients', value: counts.clients.toString(), icon: Users, change: '0', trend: 'up', color: 'primary' },
+    { label: 'Total Cases', value: counts.cases.toString(), icon: Briefcase, change: '0', trend: 'up', color: 'accent' },
+    { label: 'Documents', value: counts.documents.toString(), icon: FileText, change: '0', trend: 'up', color: 'primary' },
+    { label: 'Reminders', value: counts.reminders.toString(), icon: Calendar, change: '0', trend: 'up', color: 'accent' },
+    { label: 'Templates', value: counts.templates.toString(), icon: FileText, change: '0', trend: 'up', color: 'primary' },
+  ], [counts]);
+
+  // Memoized upcoming deadlines
+  const memoizedDeadlines = useMemo(() => {
+    const now = new Date();
+    return casesData
+      .filter(c => c.deadline && new Date(c.deadline) >= now)
+      .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+      .slice(0, 5)
+      .map(c => {
+        const deadlineDate = new Date(c.deadline);
+        const diffTime = Math.abs(deadlineDate.getTime() - now.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        return {
+          id: c.id,
+          case: c.title,
+          deadline: c.deadline,
+          priority: c.priority || 'medium',
+          daysLeft: diffDays
+        };
+      });
+  }, [casesData]);
+
+  // Memoized recent cases
+  const memoizedRecentCases = useMemo(() => {
+    return casesData
+      .sort((a, b) => {
+        const aTime = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
+        const bTime = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
+        return bTime - aTime;
+      })
+      .slice(0, 5)
+      .map(c => ({
+        id: c.id,
+        title: c.title,
+        clientName: c.clientName || 'N/A',
+        status: c.status || 'active',
+        priority: c.priority || 'medium',
+        createdAt: c.createdAt
+      }));
+  }, [casesData]);
+
+  // Update state when memoized values change
+  useEffect(() => {
+    setStats(memoizedStats);
+  }, [memoizedStats]);
+
+  useEffect(() => {
+    setUpcomingDeadlines(memoizedDeadlines);
+  }, [memoizedDeadlines]);
+
+  useEffect(() => {
+    setRecentCases(memoizedRecentCases);
+  }, [memoizedRecentCases]);
 
   if (loading) {
     return (

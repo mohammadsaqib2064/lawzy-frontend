@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { collection, onSnapshot } from 'firebase/firestore';
 import Card from '../components/ui/Card';
@@ -96,15 +96,18 @@ export default function Reminders() {
     return () => unsubscribe();
   }, [user, showToast]);
 
-  const filteredReminders = reminders
-    .filter(reminder => {
-      const matchesSearch = reminder.title.toLowerCase().includes(searchTerm.toLowerCase());
-      return matchesSearch;
-    })
-    .sort((a, b) => {
-      if (a.date !== b.date) return new Date(a.date || 0) - new Date(b.date || 0);
-      return (a.time || '').localeCompare(b.time || '');
-    });
+  // Filtered and sorted reminders - memoized
+  const filteredReminders = useMemo(() => {
+    return reminders
+      .filter(reminder => {
+        const matchesSearch = reminder.title.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesSearch;
+      })
+      .sort((a, b) => {
+        if (a.date !== b.date) return new Date(a.date || 0) - new Date(b.date || 0);
+        return (a.time || '').localeCompare(b.time || '');
+      });
+  }, [reminders, searchTerm]);
   
   const validateField = (name, value) => {
     let error = '';
@@ -221,51 +224,91 @@ export default function Reminders() {
       return;
     }
     
-    try {
-      // Combine date and time for dueDate
-      const dueDate = formData.date && formData.time 
-        ? new Date(`${formData.date}T${formData.time}`).toISOString()
-        : new Date().toISOString();
+    // Combine date and time for dueDate
+    const dueDate = formData.date && formData.time 
+      ? new Date(`${formData.date}T${formData.time}`).toISOString()
+      : new Date().toISOString();
 
-      const reminderData = {
-        title: formData.title,
-        description: formData.description || '',
-        date: formData.date,
-        time: formData.time,
-        dueDate: dueDate,
-        priority: formData.priority,
-        status: formData.status,
-        completed: formData.status === 'completed',
-      };
+    const reminderData = {
+      title: formData.title,
+      description: formData.description || '',
+      date: formData.date,
+      time: formData.time,
+      dueDate: dueDate,
+      priority: formData.priority,
+      status: formData.status,
+      completed: formData.status === 'completed',
+    };
 
-      if (editingReminder) {
+    if (editingReminder) {
+      // Optimistic update: Update reminder in UI immediately
+      const updatedReminder = { ...editingReminder, ...reminderData };
+      setReminders(reminders.map(r => r.id === editingReminder.id ? updatedReminder : r));
+      handleCloseModal();
+      showToast('Updating reminder...', 'info');
+      
+      try {
         await api.reminders.update(editingReminder.id, reminderData);
         showToast('Reminder updated successfully', 'success');
-      } else {
-        await api.reminders.create(reminderData);
-        showToast('Reminder created successfully', 'success');
+      } catch (error) {
+        console.error('Error updating reminder:', error);
+        // Rollback optimistic update on error
+        setReminders(reminders.map(r => r.id === editingReminder.id ? editingReminder : r));
+        showToast(error.message || 'Error updating reminder', 'error');
       }
+    } else {
+      // Optimistic update: Add reminder to UI immediately with temporary ID
+      const tempId = `temp-${Date.now()}`;
+      const newReminder = { id: tempId, ...reminderData };
+      setReminders([...reminders, newReminder].sort((a, b) => {
+        if (a.date !== b.date) {
+          return new Date(a.date || 0) - new Date(b.date || 0);
+        }
+        return (a.time || '').localeCompare(b.time || '');
+      }));
       handleCloseModal();
-    } catch (error) {
-      console.error('Error saving reminder:', error);
-      showToast(error.message || 'Error saving reminder', 'error');
+      showToast('Creating reminder...', 'info');
+      
+      try {
+        const response = await api.reminders.create(reminderData);
+        const createdReminder = response.data?.reminder || { id: response.data?.id || tempId, ...reminderData };
+        // Replace temporary reminder with real one
+        setReminders(reminders.map(r => r.id === tempId ? createdReminder : r).sort((a, b) => {
+          if (a.date !== b.date) {
+            return new Date(a.date || 0) - new Date(b.date || 0);
+          }
+          return (a.time || '').localeCompare(b.time || '');
+        }));
+        showToast('Reminder created successfully', 'success');
+      } catch (error) {
+        console.error('Error creating reminder:', error);
+        // Rollback optimistic update on error
+        setReminders(reminders.filter(r => r.id !== tempId));
+        showToast(error.message || 'Error creating reminder', 'error');
+      }
     }
   };
   
   const handleToggleStatus = async (id) => {
+    const reminder = reminders.find(r => r.id === id);
+    if (!reminder) return;
+    
+    const newStatus = reminder.status === 'completed' ? 'upcoming' : 'completed';
+    
+    // Optimistic update: Update status immediately
+    const updatedReminder = { ...reminder, status: newStatus, completed: newStatus === 'completed' };
+    setReminders(reminders.map(r => r.id === id ? updatedReminder : r));
+    
     try {
-      const reminder = reminders.find(r => r.id === id);
-      if (!reminder) return;
-      
-      const newStatus = reminder.status === 'completed' ? 'upcoming' : 'completed';
       await api.reminders.update(id, {
         status: newStatus,
         completed: newStatus === 'completed',
       });
-      
       showToast(`Reminder marked as ${newStatus}`, 'success');
     } catch (error) {
-      console.error('Error updating reminder status:', error);
+      console.error('Error toggling reminder status:', error);
+      // Rollback optimistic update on error
+      setReminders(reminders.map(r => r.id === id ? reminder : r));
       showToast(error.message || 'Error updating reminder status', 'error');
     }
   };

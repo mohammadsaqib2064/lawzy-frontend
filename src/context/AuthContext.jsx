@@ -33,9 +33,6 @@ export const AuthProvider = ({ children }) => {
     }
 
     const fetchPreferences = async () => {
-      // Wait a bit for user document to be created (especially after signup)
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
       try {
         const response = await api.users.getProfile();
         const userData = response.data?.profile || {};

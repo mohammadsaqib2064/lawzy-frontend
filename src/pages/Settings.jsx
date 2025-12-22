@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../utils/api';
 import { updatePassword, reauthenticateWithCredential, EmailAuthProvider, signOut } from 'firebase/auth';
@@ -16,10 +16,14 @@ import { validateEmail, validateLength, validatePhone, validatePassword, validat
 
 export default function Settings() {
   const { showToast } = useToast();
-  const { user, setPreferences: setAuthPreferences } = useAuth();
+  const { user, preferences: authPreferences, setPreferences: setAuthPreferences } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  
+  // Refs for caching to prevent infinite loops
+  const userProfileCacheRef = useRef(null);
+  const hasFetchedRef = useRef(false);
   
   // Profile Settings
   const [profileData, setProfileData] = useState({
@@ -33,15 +37,29 @@ export default function Settings() {
   const [profileErrors, setProfileErrors] = useState({});
   const [profileTouched, setProfileTouched] = useState({});
   
-  // Preferences
+  // Preferences - initialize from AuthContext
   const [preferences, setPreferences] = useState({
-    dateFormat: 'MM/DD/YYYY',
-    emailNotifications: false,  // Default unchecked - user must enable manually
+    dateFormat: authPreferences.dateFormat || 'MM/DD/YYYY',
+    emailNotifications: authPreferences.emailNotifications || false,
   });
   
-  // Fetch user data from backend API (same pattern as clients/cases/documents/reminders)
+  // Sync preferences with AuthContext when it changes
+  useEffect(() => {
+    setPreferences({
+      dateFormat: authPreferences.dateFormat || 'MM/DD/YYYY',
+      emailNotifications: authPreferences.emailNotifications || false,
+    });
+  }, [authPreferences]);
+  
+  // Fetch user profile data (only name and phone, preferences come from AuthContext)
   useEffect(() => {
     if (!user) {
+      setLoading(false);
+      return;
+    }
+    
+    // Prevent duplicate fetches
+    if (hasFetchedRef.current && userProfileCacheRef.current?.uid === user.uid) {
       setLoading(false);
       return;
     }
@@ -51,7 +69,14 @@ export default function Settings() {
         const response = await api.users.getProfile();
         const userData = response.data?.profile || {};
         
-        // Populate profile data from backend API
+        // Cache the profile data
+        userProfileCacheRef.current = {
+          uid: user.uid,
+          fullName: userData.fullName || '',
+          phone: userData.phone || '',
+        };
+        
+        // Populate profile data from backend API (only name and phone)
         setProfileData(prev => ({
           ...prev,
           name: userData.fullName || '',
@@ -59,20 +84,7 @@ export default function Settings() {
           phone: userData.phone || '',
         }));
         
-        // Populate preferences from backend API
-        if (userData.preferences) {
-          setPreferences({
-            dateFormat: userData.preferences.dateFormat || 'MM/DD/YYYY',
-            emailNotifications: userData.preferences.emailNotifications !== undefined ? userData.preferences.emailNotifications : false,
-          });
-        } else {
-          // Set default preferences if not present
-          setPreferences({
-            dateFormat: 'MM/DD/YYYY',
-            emailNotifications: false,  // Default unchecked
-          });
-        }
-        
+        hasFetchedRef.current = true;
         setLoading(false);
       } catch (error) {
         console.error('Error fetching user profile:', error);
@@ -83,10 +95,6 @@ export default function Settings() {
           email: user?.email || '',
           phone: '',
         }));
-        setPreferences({
-          dateFormat: 'MM/DD/YYYY',
-          emailNotifications: false,  // Default unchecked
-        });
         setLoading(false);
         // Don't show toast on initial load error to avoid spam
       }
@@ -134,14 +142,14 @@ export default function Settings() {
     return error;
   };
   
-  const handleProfileBlur = (e) => {
+  const handleProfileBlur = useCallback((e) => {
     const { name, value } = e.target;
-    setProfileTouched({ ...profileTouched, [name]: true });
+    setProfileTouched(prev => ({ ...prev, [name]: true }));
     const error = validateProfileField(name, value);
-    setProfileErrors({ ...profileErrors, [name]: error });
-  };
+    setProfileErrors(prev => ({ ...prev, [name]: error }));
+  }, []);
   
-  const handleProfileChange = (e) => {
+  const handleProfileChange = useCallback((e) => {
     const { name, value } = e.target;
     
     // Apply character limits
@@ -156,20 +164,24 @@ export default function Settings() {
       newValue = value.slice(0, LIMITS.PASSWORD.max);
     }
     
-    setProfileData({ ...profileData, [name]: newValue });
-    
-    // Clear error when user starts typing
-    if (profileErrors[name] && profileTouched[name]) {
-      const error = validateProfileField(name, newValue);
-      setProfileErrors({ ...profileErrors, [name]: error });
-    }
-    
-    // Re-validate confirm password when new password changes
-    if (name === 'newPassword' && profileTouched.confirmPassword) {
-      const confirmError = validatePasswordMatch(newValue, profileData.confirmPassword);
-      setProfileErrors({ ...profileErrors, confirmPassword: confirmError });
-    }
-  };
+    setProfileData(prev => {
+      const updated = { ...prev, [name]: newValue };
+      
+      // Clear error when user starts typing
+      if (profileErrors[name] && profileTouched[name]) {
+        const error = validateProfileField(name, newValue);
+        setProfileErrors(prevErrors => ({ ...prevErrors, [name]: error }));
+      }
+      
+      // Re-validate confirm password when new password changes
+      if (name === 'newPassword' && profileTouched.confirmPassword) {
+        const confirmError = validatePasswordMatch(newValue, updated.confirmPassword);
+        setProfileErrors(prevErrors => ({ ...prevErrors, confirmPassword: confirmError }));
+      }
+      
+      return updated;
+    });
+  }, [profileErrors, profileTouched]);
   
   const validateProfileForm = () => {
     const newErrors = {};
@@ -258,6 +270,13 @@ export default function Settings() {
       // Update Firestore via backend API (only if password update succeeded or no password change)
       await api.users.updateProfile(updates);
       
+      // Update cache
+      userProfileCacheRef.current = {
+        uid: user.uid,
+        fullName: updates.fullName,
+        phone: updates.phone || '',
+      };
+      
       showToast('Profile updated successfully', 'success');
       // Clear password fields after successful update
       setProfileData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
@@ -318,8 +337,9 @@ export default function Settings() {
     }
   };
   
-  // Password strength indicator
-  const getPasswordStrength = (password) => {
+  // Password strength indicator - memoized
+  const passwordStrength = useMemo(() => {
+    const password = profileData.newPassword;
     if (!password) return { strength: 0, label: '', color: '' };
     let strength = 0;
     if (password.length >= 8) strength++;
@@ -332,7 +352,7 @@ export default function Settings() {
     if (strength <= 3) return { strength, label: 'Fair', color: 'text-yellow-600' };
     if (strength <= 4) return { strength, label: 'Good', color: 'text-blue-600' };
     return { strength, label: 'Strong', color: 'text-status-success' };
-  };
+  }, [profileData.newPassword]);
   
   if (loading) {
     return (
@@ -345,7 +365,6 @@ export default function Settings() {
     );
   }
   
-  const passwordStrength = getPasswordStrength(profileData.newPassword);
 
   return (
     <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">

@@ -355,23 +355,35 @@ export default function Documents() {
     setUploading(true);
     setUploadProgress(0);
     
+    const documentName = (formData.name || '').trim();
+    const documentPayload = {
+      name: documentName,
+      type: formData.type || 'case',
+    };
+    
+    // Only add description if it's not empty
+    if (formData.description && formData.description.trim()) {
+      documentPayload.description = formData.description.trim();
+    }
+    
+    // Optimistic update: Add document to UI immediately with temporary ID
+    const tempId = `temp-${Date.now()}`;
+    const newDocument = {
+      id: tempId,
+      ...documentPayload,
+      type: 'document',
+      documentType: documentPayload.type,
+      status: 'uploading',
+      createdAt: { toDate: () => new Date() },
+    };
+    setDocuments([...documents, newDocument]);
+    setIsUploadModalOpen(false);
+    showToast('Uploading document...', 'info');
+    
     try {
-      const documentName = (formData.name || '').trim();
-      
       // Step 1: Create document entry in Firestore first
       setUploadProgress(20);
-      const documentPayload = {
-        name: documentName,
-        type: formData.type || 'case',
-      };
-      
-      // Only add description if it's not empty
-      if (formData.description && formData.description.trim()) {
-        documentPayload.description = formData.description.trim();
-      }
-      
       const documentResponse = await api.documents.create(documentPayload);
-
       const documentId = documentResponse.data?.document?.id;
 
       // Step 2: Upload file to Cloudinary (includes metadata save)
@@ -384,23 +396,27 @@ export default function Documents() {
 
       setUploadProgress(100);
       
-      // Reset form and close modal
-      setTimeout(() => {
-        setFormData({ name: '', type: 'case', description: '', content: '' });
-        setSelectedFile(null);
-        setErrors({});
-        setTouched({});
-        setUploadProgress(0);
-        setIsUploadModalOpen(false);
-      }, 500);
+      // Replace temporary document with real one from Firestore (will be updated by onSnapshot)
+      // Just remove temp document, real one will come from Firestore
+      setDocuments(documents.filter(d => d.id !== tempId));
+      
+      // Reset form
+      setFormData({ name: '', type: 'case', description: '', content: '' });
+      setSelectedFile(null);
+      setErrors({});
+      setTouched({});
+      setUploadProgress(0);
       
       showToast('Document uploaded successfully', 'success');
     } catch (error) {
       console.error('Error uploading document:', error);
+      // Rollback optimistic update on error
+      setDocuments(documents.filter(d => d.id !== tempId));
       const errorMessage = error.message || 'Error uploading document. Please try again.';
       showToast(errorMessage, 'error');
       setUploadProgress(0);
-      // Don't close modal on error so user can retry
+      // Reopen modal on error so user can retry
+      setIsUploadModalOpen(true);
     } finally {
       setUploading(false);
     }
@@ -427,28 +443,117 @@ export default function Documents() {
       return;
     }
     
-    try {
-      const templateData = {
-        name: formData.name,
-        description: formData.description || '',
-        content: formData.content || '',
-      };
+    const templateData = {
+      name: formData.name,
+      description: formData.description || '',
+      content: formData.content || '',
+    };
 
-      if (editingTemplate) {
-        await api.templates.update(editingTemplate.id, templateData);
-        showToast('Template updated successfully', 'success');
-      } else {
-        await api.templates.create(templateData);
-        showToast('Template created successfully', 'success');
-      }
+    if (editingTemplate) {
+      // Optimistic update: Update template in UI immediately
+      const updatedTemplate = { ...editingTemplate, ...templateData };
+      setTemplates(templates.map(t => t.id === editingTemplate.id ? updatedTemplate : t));
       setIsTemplateModalOpen(false);
       setFormData({ name: '', type: 'case', description: '', content: '' });
       setEditingTemplate(null);
       setErrors({});
       setTouched({});
-    } catch (error) {
-      console.error('Error saving template:', error);
-      showToast(error.message || 'Error saving template', 'error');
+      showToast('Updating template...', 'info');
+      
+      try {
+        await api.templates.update(editingTemplate.id, templateData);
+        showToast('Template updated successfully', 'success');
+      } catch (error) {
+        console.error('Error updating template:', error);
+        // Rollback optimistic update on error
+        setTemplates(templates.map(t => t.id === editingTemplate.id ? editingTemplate : t));
+        showToast(error.message || 'Error updating template', 'error');
+      }
+    } else {
+      // Optimistic update: Add template to UI immediately with temporary ID
+      const tempId = `temp-${Date.now()}`;
+      const newTemplate = { 
+        id: tempId, 
+        ...templateData,
+        type: 'template',
+        createdAt: { toDate: () => new Date() },
+      };
+      setTemplates([...templates, newTemplate].sort((a, b) => {
+        try {
+          let aTime = 0;
+          let bTime = 0;
+          if (a.createdAt) {
+            if (typeof a.createdAt.toMillis === 'function') {
+              aTime = a.createdAt.toMillis();
+            } else if (typeof a.createdAt === 'number') {
+              aTime = a.createdAt;
+            } else if (a.createdAt.seconds) {
+              aTime = a.createdAt.seconds * 1000;
+            }
+          }
+          if (b.createdAt) {
+            if (typeof b.createdAt.toMillis === 'function') {
+              bTime = b.createdAt.toMillis();
+            } else if (typeof b.createdAt === 'number') {
+              bTime = b.createdAt;
+            } else if (b.createdAt.seconds) {
+              bTime = b.createdAt.seconds * 1000;
+            }
+          }
+          return bTime - aTime;
+        } catch (err) {
+          return 0;
+        }
+      }));
+      setIsTemplateModalOpen(false);
+      setFormData({ name: '', type: 'case', description: '', content: '' });
+      setEditingTemplate(null);
+      setErrors({});
+      setTouched({});
+      showToast('Creating template...', 'info');
+      
+      try {
+        const response = await api.templates.create(templateData);
+        const createdTemplate = response.data?.template || { 
+          id: response.data?.id || tempId, 
+          ...templateData,
+          type: 'template',
+        };
+        // Replace temporary template with real one
+        setTemplates(templates.map(t => t.id === tempId ? createdTemplate : t).sort((a, b) => {
+          try {
+            let aTime = 0;
+            let bTime = 0;
+            if (a.createdAt) {
+              if (typeof a.createdAt.toMillis === 'function') {
+                aTime = a.createdAt.toMillis();
+              } else if (typeof a.createdAt === 'number') {
+                aTime = a.createdAt;
+              } else if (a.createdAt.seconds) {
+                aTime = a.createdAt.seconds * 1000;
+              }
+            }
+            if (b.createdAt) {
+              if (typeof b.createdAt.toMillis === 'function') {
+                bTime = b.createdAt.toMillis();
+              } else if (typeof b.createdAt === 'number') {
+                bTime = b.createdAt;
+              } else if (b.createdAt.seconds) {
+                bTime = b.createdAt.seconds * 1000;
+              }
+            }
+            return bTime - aTime;
+          } catch (err) {
+            return 0;
+          }
+        }));
+        showToast('Template created successfully', 'success');
+      } catch (error) {
+        console.error('Error creating template:', error);
+        // Rollback optimistic update on error
+        setTemplates(templates.filter(t => t.id !== tempId));
+        showToast(error.message || 'Error creating template', 'error');
+      }
     }
   };
   
