@@ -25,6 +25,34 @@ export default {
     'dark:border-blue-800',
     'group-hover:bg-blue-200',
     'dark:group-hover:bg-blue-900/50',
+    // Primary colors for checkbox and focus states
+    'text-primary-end',
+    'focus:ring-primary-end',
+    'focus:ring-2',
+    'focus:ring-offset-2',
+    // Status colors
+    'bg-status-error',
+    'bg-status-success',
+    'text-status-error',
+    'text-status-success',
+    'border-status-error',
+    'hover:bg-status-error',
+    'hover:text-white',
+    'hover:bg-status-error/90',
+    'bg-status-error/10',
+    // Gray colors
+    'bg-gray-50',
+    'bg-gray-200',
+    'text-gray-400',
+    'text-gray-500',
+    'text-gray-600',
+    'border-gray-200',
+    'border-gray-300',
+    'hover:bg-gray-50',
+    'dark:hover:bg-gray-800/50',
+    // Yellow colors
+    'bg-yellow-500',
+    'text-yellow-600',
   ],
   theme: {
     extend: {

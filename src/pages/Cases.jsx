@@ -295,7 +295,7 @@ export default function Cases() {
         ...caseData,
         deadline: formData.deadline || editingCase.deadline,
       };
-      setCases(cases.map(c => c.id === editingCase.id ? updatedCase : c));
+      setCases(prevCases => prevCases.map(c => c.id === editingCase.id ? updatedCase : c));
       handleCloseModal();
       showToast('Updating case...', 'info');
       createdCaseId = editingCase.id;
@@ -305,8 +305,8 @@ export default function Cases() {
         showToast('Case updated successfully', 'success');
       } catch (error) {
         console.error('Error updating case:', error);
-        // Rollback optimistic update on error
-        setCases(cases.map(c => c.id === editingCase.id ? editingCase : c));
+        // Rollback optimistic update on error using functional update
+        setCases(prevCases => prevCases.map(c => c.id === editingCase.id ? editingCase : c));
         showToast(error.message || 'Error updating case', 'error');
         return;
       }
@@ -319,7 +319,7 @@ export default function Cases() {
         deadline: formData.deadline || '',
         createdAt: { toDate: () => new Date() },
       };
-      setCases([...cases, newCase]);
+      setCases(prevCases => [...prevCases, newCase]);
       handleCloseModal();
       showToast('Creating case...', 'info');
       
@@ -327,13 +327,13 @@ export default function Cases() {
         const response = await api.cases.create(caseData);
         createdCaseId = response.data?.case?.id || null;
         const createdCase = response.data?.case || { id: createdCaseId || tempId, ...caseData };
-        // Replace temporary case with real one
-        setCases(cases.map(c => c.id === tempId ? createdCase : c));
+        // Replace temporary case with real one using functional update
+        setCases(prevCases => prevCases.map(c => c.id === tempId ? createdCase : c));
         showToast('Case created successfully', 'success');
       } catch (error) {
         console.error('Error creating case:', error);
-        // Rollback optimistic update on error
-        setCases(cases.filter(c => c.id !== tempId));
+        // Rollback optimistic update on error using functional update
+        setCases(prevCases => prevCases.filter(c => c.id !== tempId));
         showToast(error.message || 'Error creating case', 'error');
         return;
       }
@@ -375,11 +375,12 @@ export default function Cases() {
   const handleDeleteConfirm = async () => {
     if (!itemToDelete) return;
     
-    // Optimistic update: Remove case from UI immediately
-    const caseToDelete = cases.find(c => c.id === itemToDelete);
-    if (caseToDelete) {
-      setCases(cases.filter(c => c.id !== itemToDelete));
-    }
+    // Optimistic update: Remove case from UI immediately using functional update
+    let caseToDelete = null;
+    setCases(prevCases => {
+      caseToDelete = prevCases.find(c => c.id === itemToDelete);
+      return prevCases.filter(c => c.id !== itemToDelete);
+    });
     
     try {
       await api.cases.delete(itemToDelete);
@@ -388,9 +389,9 @@ export default function Cases() {
       setItemToDelete(null);
     } catch (error) {
       console.error('Error deleting case:', error);
-      // Rollback optimistic update on error
+      // Rollback optimistic update on error using functional update
       if (caseToDelete) {
-        setCases([...cases, caseToDelete].sort((a, b) => {
+        setCases(prevCases => [...prevCases, caseToDelete].sort((a, b) => {
           const aTime = a.createdAt?.toMillis?.() || a.createdAt || 0;
           const bTime = b.createdAt?.toMillis?.() || b.createdAt || 0;
           return bTime - aTime;
@@ -416,7 +417,7 @@ export default function Cases() {
   const handleAddTask = () => {
     if (!newTaskTitle.trim()) return;
     const newTask = { id: Date.now(), title: newTaskTitle, completed: false };
-    setCases(cases.map(c => 
+    setCases(prevCases => prevCases.map(c => 
       c.id === selectedCase.id 
         ? { ...c, tasks: [...(c.tasks || []), newTask] }
         : c
@@ -427,7 +428,7 @@ export default function Cases() {
   };
   
   const handleToggleTask = (taskId) => {
-    setCases(cases.map(c => 
+    setCases(prevCases => prevCases.map(c => 
       c.id === selectedCase.id 
         ? { ...c, tasks: c.tasks.map(t => t.id === taskId ? { ...t, completed: !t.completed } : t) }
         : c
@@ -439,7 +440,7 @@ export default function Cases() {
   };
   
   const handleDeleteTask = (taskId) => {
-    setCases(cases.map(c => 
+    setCases(prevCases => prevCases.map(c => 
       c.id === selectedCase.id 
         ? { ...c, tasks: c.tasks.filter(t => t.id !== taskId) }
         : c

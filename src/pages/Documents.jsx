@@ -376,7 +376,7 @@ export default function Documents() {
       status: 'uploading',
       createdAt: { toDate: () => new Date() },
     };
-    setDocuments([...documents, newDocument]);
+    setDocuments(prevDocuments => [...prevDocuments, newDocument]);
     setIsUploadModalOpen(false);
     showToast('Uploading document...', 'info');
     
@@ -397,8 +397,8 @@ export default function Documents() {
       setUploadProgress(100);
       
       // Replace temporary document with real one from Firestore (will be updated by onSnapshot)
-      // Just remove temp document, real one will come from Firestore
-      setDocuments(documents.filter(d => d.id !== tempId));
+      // Just remove temp document, real one will come from Firestore using functional update
+      setDocuments(prevDocuments => prevDocuments.filter(d => d.id !== tempId));
       
       // Reset form
       setFormData({ name: '', type: 'case', description: '', content: '' });
@@ -410,8 +410,8 @@ export default function Documents() {
       showToast('Document uploaded successfully', 'success');
     } catch (error) {
       console.error('Error uploading document:', error);
-      // Rollback optimistic update on error
-      setDocuments(documents.filter(d => d.id !== tempId));
+      // Rollback optimistic update on error using functional update
+      setDocuments(prevDocuments => prevDocuments.filter(d => d.id !== tempId));
       const errorMessage = error.message || 'Error uploading document. Please try again.';
       showToast(errorMessage, 'error');
       setUploadProgress(0);
@@ -450,9 +450,9 @@ export default function Documents() {
     };
 
     if (editingTemplate) {
-      // Optimistic update: Update template in UI immediately
+      // Optimistic update: Update template in UI immediately using functional update
       const updatedTemplate = { ...editingTemplate, ...templateData };
-      setTemplates(templates.map(t => t.id === editingTemplate.id ? updatedTemplate : t));
+      setTemplates(prevTemplates => prevTemplates.map(t => t.id === editingTemplate.id ? updatedTemplate : t));
       setIsTemplateModalOpen(false);
       setFormData({ name: '', type: 'case', description: '', content: '' });
       setEditingTemplate(null);
@@ -465,8 +465,8 @@ export default function Documents() {
         showToast('Template updated successfully', 'success');
       } catch (error) {
         console.error('Error updating template:', error);
-        // Rollback optimistic update on error
-        setTemplates(templates.map(t => t.id === editingTemplate.id ? editingTemplate : t));
+        // Rollback optimistic update on error using functional update
+        setTemplates(prevTemplates => prevTemplates.map(t => t.id === editingTemplate.id ? editingTemplate : t));
         showToast(error.message || 'Error updating template', 'error');
       }
     } else {
@@ -478,7 +478,7 @@ export default function Documents() {
         type: 'template',
         createdAt: { toDate: () => new Date() },
       };
-      setTemplates([...templates, newTemplate].sort((a, b) => {
+      setTemplates(prevTemplates => [...prevTemplates, newTemplate].sort((a, b) => {
         try {
           let aTime = 0;
           let bTime = 0;
@@ -519,8 +519,8 @@ export default function Documents() {
           ...templateData,
           type: 'template',
         };
-        // Replace temporary template with real one
-        setTemplates(templates.map(t => t.id === tempId ? createdTemplate : t).sort((a, b) => {
+        // Replace temporary template with real one using functional update
+        setTemplates(prevTemplates => prevTemplates.map(t => t.id === tempId ? createdTemplate : t).sort((a, b) => {
           try {
             let aTime = 0;
             let bTime = 0;
@@ -550,8 +550,8 @@ export default function Documents() {
         showToast('Template created successfully', 'success');
       } catch (error) {
         console.error('Error creating template:', error);
-        // Rollback optimistic update on error
-        setTemplates(templates.filter(t => t.id !== tempId));
+        // Rollback optimistic update on error using functional update
+        setTemplates(prevTemplates => prevTemplates.filter(t => t.id !== tempId));
         showToast(error.message || 'Error creating template', 'error');
       }
     }
@@ -565,18 +565,18 @@ export default function Documents() {
   const handleDeleteConfirm = async () => {
     if (!itemToDelete.id || !itemToDelete.type) return;
     
-    // Optimistic update: Remove item from UI immediately
+    // Optimistic update: Remove item from UI immediately using functional update
     let itemToDeleteData = null;
     if (itemToDelete.type === 'template') {
-      itemToDeleteData = templates.find(t => t.id === itemToDelete.id);
-      if (itemToDeleteData) {
-        setTemplates(templates.filter(t => t.id !== itemToDelete.id));
-      }
+      setTemplates(prevTemplates => {
+        itemToDeleteData = prevTemplates.find(t => t.id === itemToDelete.id);
+        return prevTemplates.filter(t => t.id !== itemToDelete.id);
+      });
     } else {
-      itemToDeleteData = documents.find(d => d.id === itemToDelete.id);
-      if (itemToDeleteData) {
-        setDocuments(documents.filter(d => d.id !== itemToDelete.id));
-      }
+      setDocuments(prevDocuments => {
+        itemToDeleteData = prevDocuments.find(d => d.id === itemToDelete.id);
+        return prevDocuments.filter(d => d.id !== itemToDelete.id);
+      });
     }
     
     try {
@@ -590,11 +590,11 @@ export default function Documents() {
       setItemToDelete({ id: null, type: null });
     } catch (error) {
       console.error('Error deleting item:', error);
-      // Rollback optimistic update on error
+      // Rollback optimistic update on error using functional update
       if (itemToDeleteData) {
         if (itemToDelete.type === 'template') {
           // Restore template with proper sorting
-          const sortedTemplates = [...templates, itemToDeleteData].sort((a, b) => {
+          setTemplates(prevTemplates => [...prevTemplates, itemToDeleteData].sort((a, b) => {
             try {
               let aTime = 0;
               let bTime = 0;
@@ -620,11 +620,10 @@ export default function Documents() {
             } catch (err) {
               return 0;
             }
-          });
-          setTemplates(sortedTemplates);
+          }));
         } else {
           // Restore document with proper sorting
-          const sortedDocs = [...documents, itemToDeleteData].sort((a, b) => {
+          setDocuments(prevDocuments => [...prevDocuments, itemToDeleteData].sort((a, b) => {
             try {
               let aTime = 0;
               let bTime = 0;
@@ -650,8 +649,7 @@ export default function Documents() {
             } catch (err) {
               return 0;
             }
-          });
-          setDocuments(sortedDocs);
+          }));
         }
       }
       // Only show error if it's not a "not found" error (item might already be deleted)

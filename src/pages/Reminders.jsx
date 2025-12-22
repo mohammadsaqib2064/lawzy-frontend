@@ -243,7 +243,7 @@ export default function Reminders() {
     if (editingReminder) {
       // Optimistic update: Update reminder in UI immediately
       const updatedReminder = { ...editingReminder, ...reminderData };
-      setReminders(reminders.map(r => r.id === editingReminder.id ? updatedReminder : r));
+      setReminders(prevReminders => prevReminders.map(r => r.id === editingReminder.id ? updatedReminder : r));
       handleCloseModal();
       showToast('Updating reminder...', 'info');
       
@@ -252,15 +252,15 @@ export default function Reminders() {
         showToast('Reminder updated successfully', 'success');
       } catch (error) {
         console.error('Error updating reminder:', error);
-        // Rollback optimistic update on error
-        setReminders(reminders.map(r => r.id === editingReminder.id ? editingReminder : r));
+        // Rollback optimistic update on error using functional update
+        setReminders(prevReminders => prevReminders.map(r => r.id === editingReminder.id ? editingReminder : r));
         showToast(error.message || 'Error updating reminder', 'error');
       }
     } else {
       // Optimistic update: Add reminder to UI immediately with temporary ID
       const tempId = `temp-${Date.now()}`;
       const newReminder = { id: tempId, ...reminderData };
-      setReminders([...reminders, newReminder].sort((a, b) => {
+      setReminders(prevReminders => [...prevReminders, newReminder].sort((a, b) => {
         if (a.date !== b.date) {
           return new Date(a.date || 0) - new Date(b.date || 0);
         }
@@ -272,8 +272,8 @@ export default function Reminders() {
       try {
         const response = await api.reminders.create(reminderData);
         const createdReminder = response.data?.reminder || { id: response.data?.id || tempId, ...reminderData };
-        // Replace temporary reminder with real one
-        setReminders(reminders.map(r => r.id === tempId ? createdReminder : r).sort((a, b) => {
+        // Replace temporary reminder with real one using functional update
+        setReminders(prevReminders => prevReminders.map(r => r.id === tempId ? createdReminder : r).sort((a, b) => {
           if (a.date !== b.date) {
             return new Date(a.date || 0) - new Date(b.date || 0);
           }
@@ -282,22 +282,27 @@ export default function Reminders() {
         showToast('Reminder created successfully', 'success');
       } catch (error) {
         console.error('Error creating reminder:', error);
-        // Rollback optimistic update on error
-        setReminders(reminders.filter(r => r.id !== tempId));
+        // Rollback optimistic update on error using functional update
+        setReminders(prevReminders => prevReminders.filter(r => r.id !== tempId));
         showToast(error.message || 'Error creating reminder', 'error');
       }
     }
   };
   
   const handleToggleStatus = async (id) => {
-    const reminder = reminders.find(r => r.id === id);
+    let reminder = null;
+    setReminders(prevReminders => {
+      reminder = prevReminders.find(r => r.id === id);
+      if (!reminder) return prevReminders;
+      
+      const newStatus = reminder.status === 'completed' ? 'upcoming' : 'completed';
+      const updatedReminder = { ...reminder, status: newStatus, completed: newStatus === 'completed' };
+      return prevReminders.map(r => r.id === id ? updatedReminder : r);
+    });
+    
     if (!reminder) return;
     
     const newStatus = reminder.status === 'completed' ? 'upcoming' : 'completed';
-    
-    // Optimistic update: Update status immediately
-    const updatedReminder = { ...reminder, status: newStatus, completed: newStatus === 'completed' };
-    setReminders(reminders.map(r => r.id === id ? updatedReminder : r));
     
     try {
       await api.reminders.update(id, {
@@ -307,8 +312,8 @@ export default function Reminders() {
       showToast(`Reminder marked as ${newStatus}`, 'success');
     } catch (error) {
       console.error('Error toggling reminder status:', error);
-      // Rollback optimistic update on error
-      setReminders(reminders.map(r => r.id === id ? reminder : r));
+      // Rollback optimistic update on error using functional update
+      setReminders(prevReminders => prevReminders.map(r => r.id === id ? reminder : r));
       showToast(error.message || 'Error updating reminder status', 'error');
     }
   };
@@ -321,11 +326,12 @@ export default function Reminders() {
   const handleDeleteConfirm = async () => {
     if (!itemToDelete) return;
     
-    // Optimistic update: Remove reminder from UI immediately
-    const reminderToDelete = reminders.find(r => r.id === itemToDelete);
-    if (reminderToDelete) {
-      setReminders(reminders.filter(r => r.id !== itemToDelete));
-    }
+    // Optimistic update: Remove reminder from UI immediately using functional update
+    let reminderToDelete = null;
+    setReminders(prevReminders => {
+      reminderToDelete = prevReminders.find(r => r.id === itemToDelete);
+      return prevReminders.filter(r => r.id !== itemToDelete);
+    });
     
     try {
       await api.reminders.delete(itemToDelete);
@@ -334,15 +340,14 @@ export default function Reminders() {
       setItemToDelete(null);
     } catch (error) {
       console.error('Error deleting reminder:', error);
-      // Rollback optimistic update on error
+      // Rollback optimistic update on error using functional update
       if (reminderToDelete) {
-        const sortedReminders = [...reminders, reminderToDelete].sort((a, b) => {
+        setReminders(prevReminders => [...prevReminders, reminderToDelete].sort((a, b) => {
           if (a.date !== b.date) {
             return new Date(a.date || 0) - new Date(b.date || 0);
           }
           return (a.time || '').localeCompare(b.time || '');
-        });
-        setReminders(sortedReminders);
+        }));
       }
       // Only show error if it's not a "not found" error (reminder might already be deleted)
       if (!error.message?.includes('not found') && !error.message?.includes('Not Found')) {

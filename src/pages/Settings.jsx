@@ -605,7 +605,8 @@ export default function Settings() {
                   type="checkbox"
                   checked={preferences.emailNotifications}
                   onChange={(e) => setPreferences({ ...preferences, emailNotifications: e.target.checked })}
-                  className="w-5 h-5 rounded border-gray-300 text-primary-end focus:ring-2 focus:ring-primary-end cursor-pointer"
+                  className="w-5 h-5 rounded border-gray-300 accent-primary-end focus:ring-2 focus:ring-primary-end focus:ring-offset-2 cursor-pointer"
+                  style={{ accentColor: '#9333EA' }}
                 />
               </label>
             </div>

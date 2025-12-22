@@ -222,7 +222,7 @@ export default function Clients() {
     if (editingClient) {
       // Optimistic update: Update client in UI immediately
       const updatedClient = { ...editingClient, ...clientData };
-      setClients(clients.map(c => c.id === editingClient.id ? updatedClient : c));
+      setClients(prevClients => prevClients.map(c => c.id === editingClient.id ? updatedClient : c));
       handleCloseModal();
       showToast('Updating client...', 'info');
       
@@ -231,28 +231,28 @@ export default function Clients() {
         showToast('Client updated successfully', 'success');
       } catch (error) {
         console.error('Error updating client:', error);
-        // Rollback optimistic update on error
-        setClients(clients.map(c => c.id === editingClient.id ? editingClient : c));
+        // Rollback optimistic update on error using functional update
+        setClients(prevClients => prevClients.map(c => c.id === editingClient.id ? editingClient : c));
         showToast(error.message || 'Error updating client', 'error');
       }
     } else {
       // Optimistic update: Add client to UI immediately with temporary ID
       const tempId = `temp-${Date.now()}`;
       const newClient = { id: tempId, ...clientData, caseCount: 0 };
-      setClients([...clients, newClient]);
+      setClients(prevClients => [...prevClients, newClient]);
       handleCloseModal();
       showToast('Adding client...', 'info');
       
       try {
         const response = await api.clients.create(clientData);
         const createdClient = response.data?.client || { id: response.data?.id || tempId, ...clientData, caseCount: 0 };
-        // Replace temporary client with real one
-        setClients(clients.map(c => c.id === tempId ? createdClient : c));
+        // Replace temporary client with real one using functional update
+        setClients(prevClients => prevClients.map(c => c.id === tempId ? createdClient : c));
         showToast('Client added successfully', 'success');
       } catch (error) {
         console.error('Error creating client:', error);
-        // Rollback optimistic update on error
-        setClients(clients.filter(c => c.id !== tempId));
+        // Rollback optimistic update on error using functional update
+        setClients(prevClients => prevClients.filter(c => c.id !== tempId));
         showToast(error.message || 'Error adding client', 'error');
       }
     }
@@ -266,11 +266,12 @@ export default function Clients() {
   const handleDeleteConfirm = async () => {
     if (!itemToDelete) return;
     
-    // Optimistic update: Remove client from UI immediately
-    const clientToDelete = clients.find(c => c.id === itemToDelete);
-    if (clientToDelete) {
-      setClients(clients.filter(c => c.id !== itemToDelete));
-    }
+    // Optimistic update: Remove client from UI immediately using functional update
+    let clientToDelete = null;
+    setClients(prevClients => {
+      clientToDelete = prevClients.find(c => c.id === itemToDelete);
+      return prevClients.filter(c => c.id !== itemToDelete);
+    });
     
     try {
       // Delete client via backend API
@@ -280,9 +281,9 @@ export default function Clients() {
       setItemToDelete(null);
     } catch (error) {
       console.error('Error deleting client:', error);
-      // Rollback optimistic update on error
+      // Rollback optimistic update on error using functional update
       if (clientToDelete) {
-        setClients([...clients, clientToDelete].sort((a, b) => {
+        setClients(prevClients => [...prevClients, clientToDelete].sort((a, b) => {
           const aName = (a.fullName || '').toLowerCase();
           const bName = (b.fullName || '').toLowerCase();
           return aName.localeCompare(bName);
