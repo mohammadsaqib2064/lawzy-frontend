@@ -427,7 +427,7 @@ export default function Settings() {
       {/* Security Settings - Change Password */}
       <Card gradientHeader headerTitle="Security Settings">
         <div className="space-y-6">
-          <div className="flex items-start gap-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+          <div className="flex items-start gap-4 p-4 bg-blue-25 dark:bg-blue-900/5 rounded-lg border border-blue-200 dark:border-blue-800">
             <div className="flex-shrink-0 mt-0.5">
               <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </div>
@@ -591,9 +591,9 @@ export default function Settings() {
               Email Notifications
             </h3>
             <div className="space-y-3">
-              <label className="flex items-center justify-between p-4 rounded-lg border border-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all cursor-pointer group">
+              <label className="flex items-center justify-between p-4 rounded-lg border border-gray-200 cursor-pointer group">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30 group-hover:bg-blue-200 dark:group-hover:bg-blue-900/50 transition-colors">
+                  <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/10 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/20 transition-colors">
                     <Mail className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
