@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /dashboard
+Disallow: /clients
+Disallow: /cases
+Disallow: /documents
+Disallow: /reminders
+Disallow: /settings
+
+# Sitemap
+Sitemap: https://lawzy.online/sitemap.xml
+

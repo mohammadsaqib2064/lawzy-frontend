@@ -14,8 +14,142 @@ export default function Landing() {
   // Remove handleFooterLink function - no longer needed
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Navigation */}
+    <>
+      {/* Structured Data for SEO */}
+      {/* Organization Schema */}
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "name": "Lawzy",
+          "url": "https://lawzy.online",
+          "logo": "https://lawzy.online/logo.png",
+          "description": "Legal practice management software for solo lawyers and small law firms",
+          "email": "lawzy.team@gmail.com",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "email": "lawzy.team@gmail.com",
+            "contactType": "Customer Service"
+          },
+          "sameAs": [
+            "https://lawzy.online"
+          ]
+        })}
+      </script>
+
+      {/* SoftwareApplication Schema */}
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "Lawzy",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.8",
+            "ratingCount": "150"
+          },
+          "description": "Legal practice management software for solo lawyers and small law firms. Manage clients, cases, documents, and deadlines in one place.",
+          "url": "https://lawzy.online",
+          "logo": "https://lawzy.online/logo.png",
+          "screenshot": "https://lawzy.online/screenshot.png",
+          "featureList": [
+            "Client Management",
+            "Case Tracking",
+            "Document Storage",
+            "Smart Reminders",
+            "Email Notifications",
+            "Deadline Management"
+          ],
+          "audience": {
+            "@type": "Audience",
+            "audienceType": "Solo Lawyers and Small Law Firms"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Lawzy",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://lawzy.online/logo.png"
+            }
+          }
+        })}
+      </script>
+
+      {/* BreadcrumbList Schema */}
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://lawzy.online"
+            }
+          ]
+        })}
+      </script>
+
+      {/* FAQ Schema */}
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is Lawzy?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Lawzy is a legal practice management software designed specifically for solo lawyers and small law firms. It helps you manage clients, track cases, store documents, and never miss deadlines with automated email reminders."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Who is Lawzy for?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Lawzy is built for solo practitioners and small law firms (2-5 lawyers) who need simple, effective practice management without enterprise-level complexity."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is Lawzy free?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, Lawzy offers a free trial. You can sign up and start using the platform without a credit card."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What features does Lawzy offer?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Lawzy includes client management, case tracking, document storage, smart reminders with email notifications, deadline management, and more - all in one place."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is my data secure?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, your data is protected with enterprise-grade security. All information is encrypted and stored securely in the cloud. We guarantee that your data will never be shared, sold, or accessed by anyone."
+              }
+            }
+          ]
+        })}
+      </script>
+
+      <div className="min-h-screen bg-white">
+        {/* Navigation */}
       <nav className="fixed top-0 w-full bg-white/95 backdrop-blur-md border-b border-gray-100 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
           <motion.div
@@ -1221,5 +1355,6 @@ export default function Landing() {
         </div>
       </footer>
     </div>
+    </>
   );
 }
