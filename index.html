@@ -2,6 +2,88 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    
+    <!-- Console Warning Suppressor - Must load before anything else -->
+    <script>
+      (function() {
+        'use strict';
+        const originalWarn = console.warn;
+        const originalError = console.error;
+        const originalLog = console.log;
+        const originalInfo = console.info;
+
+        const shouldSuppress = function(...args) {
+          const message = args.map(function(arg) {
+            if (typeof arg === 'string') return arg;
+            if (typeof arg === 'object' && arg !== null) {
+              try {
+                return JSON.stringify(arg);
+              } catch (e) {
+                return String(arg);
+              }
+            }
+            return String(arg);
+          }).join(' ');
+
+          const suppressedPatterns = [
+            'Cross-Origin-Opener-Policy policy would block',
+            'Cross-Origin-Opener-Policy would block',
+            'window.closed call',
+            'COOP policy would block',
+            'Tracking Prevention blocked access to storage',
+            'firebase-vendor',
+            'pollUserCancellation'
+          ];
+
+          return suppressedPatterns.some(function(pattern) {
+            return message.indexOf(pattern) !== -1;
+          });
+        };
+
+        console.warn = function(...args) {
+          if (!shouldSuppress.apply(null, args)) {
+            originalWarn.apply(console, args);
+          }
+        };
+
+        console.error = function(...args) {
+          if (!shouldSuppress.apply(null, args)) {
+            originalError.apply(console, args);
+          }
+        };
+
+        console.log = function(...args) {
+          if (!shouldSuppress.apply(null, args)) {
+            originalLog.apply(console, args);
+          }
+        };
+
+        console.info = function(...args) {
+          if (!shouldSuppress.apply(null, args)) {
+            originalInfo.apply(console, args);
+          }
+        };
+
+        // Catch browser-level errors
+        window.addEventListener('error', function(event) {
+          var message = event.message || String(event);
+          if (shouldSuppress(message)) {
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function(event) {
+          var message = event.reason && event.reason.message ? event.reason.message : String(event.reason || event);
+          if (shouldSuppress(message)) {
+            event.preventDefault();
+            return false;
+          }
+        }, true);
+      })();
+    </script>
+    
     <!-- Lawzy Favicon - Purple Gradient Square with L -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%234F46E5;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%239333EA;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='20' fill='url(%23grad)'/%3E%3Ctext x='50' y='72' font-size='65' font-weight='bold' text-anchor='middle' fill='white' font-family='Arial, sans-serif'%3EL%3C/text%3E%3C/svg%3E" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
