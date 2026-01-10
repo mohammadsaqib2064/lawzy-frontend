@@ -125,7 +125,7 @@ export default function Landing() {
               "name": "Is Lawzy free?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes, Lawzy offers a free trial. You can sign up and start using the platform without a credit card."
+                "text": "Yes, Lawzy offers a free Starter Plan that you can use forever. For the Professional Plan, we offer a 14-day free trial. You can sign up and start using the platform without a credit card."
               }
             },
             {
@@ -238,7 +238,7 @@ export default function Landing() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Check size={16} className="sm:w-[18px] sm:h-[18px] text-[#9333EA]" />
-                  <span>Free trial available</span>
+                  <span>Free signup available</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check size={16} className="sm:w-[18px] sm:h-[18px] text-[#9333EA]" />
@@ -1093,7 +1093,7 @@ export default function Landing() {
               {
                 step: '01',
                 title: 'Sign Up Free',
-                description: 'Create your account in seconds. No credit card required. Start with a free trial.',
+                description: 'Create your account in seconds. No credit card required. Start with free signup.',
                 gradient: 'from-[#4F46E5] to-[#9333EA]',
               },
               {
@@ -1142,7 +1142,7 @@ export default function Landing() {
               Ready to Simplify Your Practice?
             </h2>
             <p className="text-base sm:text-lg lg:text-xl text-white/90 mb-6 sm:mb-8 max-w-2xl mx-auto px-4">
-              Join solo lawyers and small firms who are managing their practice more efficiently with Lawzy. Start your free trial today.
+              Join solo lawyers and small firms who are managing their practice more efficiently with Lawzy. Sign up free today.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full sm:w-auto">
@@ -1318,6 +1318,11 @@ export default function Landing() {
                 <li>
                   <Link to="/terms" className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors">
                     Terms of Service
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/refund" className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors">
+                    Refund Policy
                   </Link>
                 </li>
               </ul>

@@ -104,7 +104,7 @@ export default function Pricing() {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-full mb-3 sm:mb-4">
               <Sparkles size={18} className="text-purple-600" />
-              <span className="text-sm sm:text-base font-medium text-purple-700">14-Day Free Trial</span>
+              <span className="text-sm sm:text-base font-medium text-purple-700">Free Signup Available</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6 sm:mb-8 w-full" style={{ lineHeight: '1.3' }}>
               <span className="block text-gray-900 mb-1" style={{ lineHeight: '1.3' }}>Simple, Transparent</span>
@@ -113,7 +113,7 @@ export default function Pricing() {
               </span>
             </h1>
             <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed mt-2">
-              Choose the plan that fits your practice. Start with a 14-day free trial—no credit card required.
+              Choose the plan that fits your practice. Starter Plan is free forever, Professional Plan includes 14-day free trial—no credit card required.
             </p>
           </motion.div>
 
@@ -181,7 +181,7 @@ export default function Pricing() {
                     }`}
                     variant={plan.popular ? undefined : 'outline'}
                   >
-                    Start Free Trial
+                    {plan.price === 0 ? 'Signup For Free' : 'Start Free Trial'}
                   </Button>
                 </Link>
               </motion.div>
@@ -250,12 +250,16 @@ export default function Pricing() {
             className="bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 rounded-2xl p-6 sm:p-8 lg:p-10 border border-purple-100 text-center"
           >
             <h3 className="text-xl sm:text-2xl font-heading font-bold text-gray-900 mb-3 sm:mb-4">
-              All plans include
+              What you get
             </h3>
             <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-sm sm:text-base text-gray-700">
               <div className="flex items-center gap-2">
                 <Check size={18} className="text-purple-600" />
-                <span>14-day free trial</span>
+                <span>Starter Plan: Free forever</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Check size={18} className="text-purple-600" />
+                <span>Professional Plan: 14-day free trial</span>
               </div>
               <div className="flex items-center gap-2">
                 <Check size={18} className="text-purple-600" />

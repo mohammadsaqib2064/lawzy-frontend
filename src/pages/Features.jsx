@@ -180,7 +180,7 @@ export default function Features() {
                 Ready to Simplify Your Practice?
               </h2>
               <p className="text-base sm:text-lg lg:text-xl text-white/90 mb-6 sm:mb-8 max-w-2xl mx-auto px-4">
-                Join solo lawyers and small firms who are managing their practice more efficiently with Lawzy. Start your free trial today.
+                Join solo lawyers and small firms who are managing their practice more efficiently with Lawzy. Sign up free today.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full sm:w-auto">
