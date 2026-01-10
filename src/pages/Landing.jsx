@@ -1325,6 +1325,11 @@ export default function Landing() {
                     Refund Policy
                   </Link>
                 </li>
+                <li>
+                  <Link to="/ownership-statement" className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors">
+                    Ownership Statement
+                  </Link>
+                </li>
               </ul>
             </div>
             

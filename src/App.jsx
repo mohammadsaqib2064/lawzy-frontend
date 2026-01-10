@@ -15,6 +15,7 @@ const Pricing = lazy(() => import('./pages/Pricing'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
+const OwnershipStatement = lazy(() => import('./pages/OwnershipStatement'));
 const Features = lazy(() => import('./pages/Features'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Clients = lazy(() => import('./pages/Clients'));
@@ -81,6 +82,11 @@ function App() {
             <Route path="/refund" element={
               <Suspense fallback={<PageLoader />}>
                 <RefundPolicy />
+              </Suspense>
+            } />
+            <Route path="/ownership-statement" element={
+              <Suspense fallback={<PageLoader />}>
+                <OwnershipStatement />
               </Suspense>
             } />
             <Route path="/features" element={
