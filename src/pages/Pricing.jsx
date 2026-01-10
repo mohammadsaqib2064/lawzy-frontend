@@ -6,9 +6,9 @@ import Button from '../components/ui/Button';
 
 const plans = [
   {
-    name: 'Basic',
-    price: 9,
-    description: 'Perfect for solo practitioners getting started',
+    name: 'Starter',
+    price: 0,
+    description: 'Ideal for individual lawyers starting their practice',
     features: [
       { text: 'Up to 10 Clients', included: true },
       { text: 'Up to 10 Cases', included: true },
@@ -16,14 +16,14 @@ const plans = [
       { text: '5 Document Templates', included: true },
       { text: '10 Active Reminders at a time', included: true },
       { text: 'Email Notifications', included: false },
-      { text: 'Priority customer support', included: true },
+      { text: 'Priority customer support', included: false },
     ],
     popular: false,
   },
   {
     name: 'Professional',
-    price: 19,
-    description: 'Ideal for growing law firms and teams',
+    price: 1499,
+    description: 'Perfect for small law firms and expanding practices',
     features: [
       { text: 'Unlimited Clients', included: true },
       { text: 'Unlimited Cases', included: true },
@@ -38,13 +38,13 @@ const plans = [
 ];
 
 const comparisonFeatures = [
-  { name: 'Clients', basic: 'Up to 10', professional: 'Unlimited' },
-  { name: 'Cases', basic: 'Up to 10', professional: 'Unlimited' },
-  { name: 'Documents Storage', basic: '50', professional: 'Unlimited' },
-  { name: 'Document Templates', basic: '5', professional: 'Unlimited' },
-  { name: 'Active Reminders', basic: '10 at a time', professional: 'Unlimited' },
-  { name: 'Email Notifications', basic: false, professional: true },
-  { name: 'Priority customer support', basic: true, professional: true },
+  { name: 'Clients', starter: 'Up to 10', professional: 'Unlimited' },
+  { name: 'Cases', starter: 'Up to 10', professional: 'Unlimited' },
+  { name: 'Documents Storage', starter: '50', professional: 'Unlimited' },
+  { name: 'Document Templates', starter: '5', professional: 'Unlimited' },
+  { name: 'Active Reminders', starter: '10 at a time', professional: 'Unlimited' },
+  { name: 'Email Notifications', starter: false, professional: true },
+  { name: 'Priority customer support', starter: false, professional: true },
 ];
 
 export default function Pricing() {
@@ -78,13 +78,13 @@ export default function Pricing() {
       </nav>
 
       {/* Main Content */}
-      <div className="pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6">
+      <div className="pt-20 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
           {/* Back Button */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="mb-6 sm:mb-8"
+            className="mb-4 sm:mb-5"
           >
             <Link
               to="/"
@@ -100,19 +100,19 @@ export default function Pricing() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-10 sm:mb-12 lg:mb-16"
+            className="text-center mb-8 sm:mb-10 lg:mb-12 w-full"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-full mb-4 sm:mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-full mb-3 sm:mb-4">
               <Sparkles size={18} className="text-purple-600" />
               <span className="text-sm sm:text-base font-medium text-purple-700">14-Day Free Trial</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-gray-900 leading-tight mb-4 sm:mb-6">
-              Simple, Transparent
-              <span className="block bg-gradient-to-r from-[#4F46E5] to-[#9333EA] bg-clip-text text-transparent">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6 sm:mb-8 w-full" style={{ lineHeight: '1.3' }}>
+              <span className="block text-gray-900 mb-1" style={{ lineHeight: '1.3' }}>Simple, Transparent</span>
+              <span className="block bg-gradient-to-r from-[#4F46E5] to-[#9333EA] bg-clip-text text-transparent" style={{ WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', lineHeight: '1.3', display: 'block', paddingTop: '4px', paddingBottom: '2px' }}>
                 Pricing
               </span>
             </h1>
-            <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed mt-2">
               Choose the plan that fits your practice. Start with a 14-day free trial—no credit card required.
             </p>
           </motion.div>
@@ -144,8 +144,14 @@ export default function Pricing() {
                   </h3>
                   <p className="text-sm sm:text-base text-gray-600 mb-4">{plan.description}</p>
                   <div className="flex items-baseline justify-center gap-2">
-                    <span className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900">${plan.price}</span>
-                    <span className="text-gray-600">/month</span>
+                    {plan.price === 0 ? (
+                      <span className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900">Free</span>
+                    ) : (
+                      <>
+                        <span className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900">Rs. {plan.price.toLocaleString()}</span>
+                        <span className="text-gray-600">/month</span>
+                      </>
+                    )}
                   </div>
                 </div>
                 <ul className="space-y-3 sm:space-y-4 mb-8">
@@ -197,7 +203,7 @@ export default function Pricing() {
                 <thead>
                   <tr className="border-b border-gray-200">
                     <th className="text-left py-4 px-4 font-semibold text-gray-900">Feature</th>
-                    <th className="text-center py-4 px-4 font-semibold text-gray-900">Basic</th>
+                    <th className="text-center py-4 px-4 font-semibold text-gray-900">Starter</th>
                     <th className="text-center py-4 px-4 font-semibold text-gray-900">Professional</th>
                   </tr>
                 </thead>
@@ -208,14 +214,14 @@ export default function Pricing() {
                         {feature.name}
                       </td>
                       <td className="py-4 px-4 text-center">
-                        {typeof feature.basic === 'boolean' ? (
-                          feature.basic ? (
+                        {typeof feature.starter === 'boolean' ? (
+                          feature.starter ? (
                             <Check className="w-5 h-5 text-status-success mx-auto" />
                           ) : (
                             <X className="w-5 h-5 text-gray-300 mx-auto" />
                           )
                         ) : (
-                          <span className="text-sm sm:text-base text-gray-700">{feature.basic}</span>
+                          <span className="text-sm sm:text-base text-gray-700">{feature.starter}</span>
                         )}
                       </td>
                       <td className="py-4 px-4 text-center">

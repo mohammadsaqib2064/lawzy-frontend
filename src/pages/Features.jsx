@@ -88,13 +88,13 @@ export default function Features() {
       </nav>
 
       {/* Main Content */}
-      <div className="pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6">
+      <div className="pt-20 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
           {/* Back Button */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="mb-6 sm:mb-8"
+            className="mb-4 sm:mb-5"
           >
             <Link
               to="/"
@@ -110,19 +110,19 @@ export default function Features() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-10 sm:mb-12 lg:mb-16"
+            className="text-center mb-8 sm:mb-10 lg:mb-12 w-full"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-full mb-4 sm:mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-full mb-3 sm:mb-4">
               <Sparkles size={18} className="text-purple-600" />
               <span className="text-sm sm:text-base font-medium text-purple-700">Complete Feature Set</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-gray-900 leading-tight mb-4 sm:mb-6">
-              Features
-              <span className="block bg-gradient-to-r from-[#4F46E5] to-[#9333EA] bg-clip-text text-transparent">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6 sm:mb-8 w-full" style={{ lineHeight: '1.3' }}>
+              <span className="block text-gray-900 mb-1" style={{ lineHeight: '1.3' }}>Features</span>
+              <span className="block bg-gradient-to-r from-[#4F46E5] to-[#9333EA] bg-clip-text text-transparent" style={{ WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', lineHeight: '1.3', display: 'block', paddingTop: '4px', paddingBottom: '2px' }}>
                 Everything You Need
               </span>
             </h1>
-            <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed mt-2">
               Everything you need to run your legal practice efficiently. From client management to deadline reminders, 
               Lawzy has all the tools to help you stay organized and focused.
             </p>

@@ -104,13 +104,13 @@ export default function Contact() {
       </nav>
 
       {/* Main Content */}
-      <div className="pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6">
+      <div className="pt-20 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6">
         <div className="max-w-2xl mx-auto">
           {/* Back Button */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="mb-6 sm:mb-8"
+            className="mb-4 sm:mb-5"
           >
             <Link
               to="/"
@@ -126,7 +126,7 @@ export default function Contact() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-10 sm:mb-12"
+            className="text-center mb-8 sm:mb-10"
           >
             <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#9333EA] flex items-center justify-center shadow-lg">
               <Mail size={32} className="sm:w-10 sm:h-10 text-white" />
