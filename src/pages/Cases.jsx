@@ -12,9 +12,10 @@ import { useToast } from '../components/ui/Toast';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../firebase';
 import { formatDateString } from '../utils/dateFormat';
-import { Plus, Search, Edit, Trash2, Calendar, ArrowUpDown, Briefcase, CheckSquare, X, AlertTriangle } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Calendar, ArrowUpDown, Briefcase, CheckSquare, X, AlertTriangle, Download, FileText, FileSpreadsheet } from 'lucide-react';
 import { validateLength, validateDate, validateTime, LIMITS } from '../utils/validation';
 import api from '../utils/api';
+import { exportCases } from '../utils/export';
 
 export default function Cases() {
   const { showToast } = useToast();
@@ -33,6 +34,7 @@ export default function Cases() {
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
+  const [showExportMenu, setShowExportMenu] = useState(false);
   const [formData, setFormData] = useState({ 
     title: '', 
     clientName: '', 
@@ -469,6 +471,17 @@ export default function Cases() {
     };
     return variants[priority] || 'default';
   };
+
+  // Close export menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showExportMenu && !event.target.closest('.export-menu-container')) {
+        setShowExportMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showExportMenu]);
   
   return (
     <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
@@ -478,11 +491,58 @@ export default function Cases() {
           <h1 className="text-2xl sm:text-3xl font-heading font-bold text-text-dark mb-1">Cases</h1>
           <p className="text-sm sm:text-base text-gray-600">Manage and track all your legal cases</p>
         </div>
-        <Button onClick={() => handleOpenModal()} className="flex items-center gap-2 text-sm sm:text-base">
-          <Plus size={16} className="sm:w-[18px] sm:h-[18px]" />
-          <span className="hidden sm:inline">New Case</span>
-          <span className="sm:hidden">New</span>
-        </Button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Export Button */}
+          <div className="relative export-menu-container">
+            <Button 
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              variant="outline"
+              className="flex items-center gap-2 text-sm sm:text-base"
+            >
+              <Download size={16} className="sm:w-[18px] sm:h-[18px]" />
+              <span className="hidden sm:inline">Export</span>
+            </Button>
+            {showExportMenu && (
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10 py-1">
+                <button
+                  onClick={() => {
+                    try {
+                      exportCases(filteredCases, 'csv');
+                      showToast('Cases exported to CSV successfully', 'success');
+                      setShowExportMenu(false);
+                    } catch (error) {
+                      showToast(error.message || 'Error exporting cases', 'error');
+                    }
+                  }}
+                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                >
+                  <FileSpreadsheet size={16} />
+                  Export as CSV
+                </button>
+                <button
+                  onClick={() => {
+                    try {
+                      exportCases(filteredCases, 'pdf');
+                      showToast('Cases exported to PDF successfully', 'success');
+                      setShowExportMenu(false);
+                    } catch (error) {
+                      showToast(error.message || 'Error exporting cases', 'error');
+                    }
+                  }}
+                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                >
+                  <FileText size={16} />
+                  Export as PDF
+                </button>
+              </div>
+            )}
+          </div>
+          <Button onClick={() => handleOpenModal()} className="flex items-center gap-2 text-sm sm:text-base">
+            <Plus size={16} className="sm:w-[18px] sm:h-[18px]" />
+            <span className="hidden sm:inline">New Case</span>
+            <span className="sm:hidden">New</span>
+          </Button>
+        </div>
       </div>
       
       {/* Filters */}

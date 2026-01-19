@@ -10,9 +10,10 @@ import Badge from '../components/ui/Badge';
 import { useToast } from '../components/ui/Toast';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../firebase';
-import { Plus, Search, Edit, Trash2, Mail, Phone, ArrowUpDown, AlertTriangle } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Mail, Phone, ArrowUpDown, AlertTriangle, Download, FileText, FileSpreadsheet } from 'lucide-react';
 import { validateEmail, validateLength, validatePhone, LIMITS } from '../utils/validation';
 import api from '../utils/api';
+import { exportClients } from '../utils/export';
 
 export default function Clients() {
   const { showToast } = useToast();
@@ -30,6 +31,18 @@ export default function Clients() {
   const [loading, setLoading] = useState(true);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+
+  // Close export menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showExportMenu && !event.target.closest('.export-menu-container')) {
+        setShowExportMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showExportMenu]);
   
   // Fetch clients and cases from Firestore subcollections (Hybrid Model - Read from Firestore, Write via API)
   useEffect(() => {
@@ -320,11 +333,58 @@ export default function Clients() {
           <h1 className="text-2xl sm:text-3xl font-heading font-bold text-text-dark mb-1">Clients</h1>
           <p className="text-sm sm:text-base text-gray-600">Manage your client database and relationships</p>
         </div>
-        <Button onClick={() => handleOpenModal()} className="flex items-center gap-2 text-sm sm:text-base">
-          <Plus size={16} className="sm:w-[18px] sm:h-[18px]" />
-          <span className="hidden sm:inline">Add Client</span>
-          <span className="sm:hidden">Add</span>
-        </Button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Export Button */}
+          <div className="relative export-menu-container">
+            <Button 
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              variant="outline"
+              className="flex items-center gap-2 text-sm sm:text-base"
+            >
+              <Download size={16} className="sm:w-[18px] sm:h-[18px]" />
+              <span className="hidden sm:inline">Export</span>
+            </Button>
+            {showExportMenu && (
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10 py-1">
+                <button
+                  onClick={() => {
+                    try {
+                      exportClients(filteredClients, 'csv');
+                      showToast('Clients exported to CSV successfully', 'success');
+                      setShowExportMenu(false);
+                    } catch (error) {
+                      showToast(error.message || 'Error exporting clients', 'error');
+                    }
+                  }}
+                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                >
+                  <FileSpreadsheet size={16} />
+                  Export as CSV
+                </button>
+                <button
+                  onClick={() => {
+                    try {
+                      exportClients(filteredClients, 'pdf');
+                      showToast('Clients exported to PDF successfully', 'success');
+                      setShowExportMenu(false);
+                    } catch (error) {
+                      showToast(error.message || 'Error exporting clients', 'error');
+                    }
+                  }}
+                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                >
+                  <FileText size={16} />
+                  Export as PDF
+                </button>
+              </div>
+            )}
+          </div>
+          <Button onClick={() => handleOpenModal()} className="flex items-center gap-2 text-sm sm:text-base">
+            <Plus size={16} className="sm:w-[18px] sm:h-[18px]" />
+            <span className="hidden sm:inline">Add Client</span>
+            <span className="sm:hidden">Add</span>
+          </Button>
+        </div>
       </div>
       
       {/* Filters */}
