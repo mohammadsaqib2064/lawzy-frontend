@@ -94,7 +94,7 @@ export default function RefundPolicy() {
                   <p>
                     For the <strong className="text-gray-900">Professional Plan (Rs. 1,499 per month)</strong>, we offer a 
                     <strong className="text-gray-900"> 14-day free trial</strong>. During this trial period, you can access 
-                    all features of the Professional Plan at no cost. No credit card is required to start your free trial.
+                    all features of the Professional Plan at no cost.
                   </p>
                 </div>
                 <p>

@@ -113,7 +113,7 @@ export default function Pricing() {
               </span>
             </h1>
             <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed mt-2">
-              Choose the plan that fits your practice. Starter Plan is free forever, Professional Plan includes 14-day free trial—no credit card required.
+              Choose the plan that fits your practice. Starter Plan is free forever, Professional Plan includes 14-day free trial.
             </p>
           </motion.div>
 
@@ -260,10 +260,6 @@ export default function Pricing() {
               <div className="flex items-center gap-2">
                 <Check size={18} className="text-purple-600" />
                 <span>Professional Plan: 14-day free trial</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Check size={18} className="text-purple-600" />
-                <span>No credit card required</span>
               </div>
               <div className="flex items-center gap-2">
                 <Check size={18} className="text-purple-600" />

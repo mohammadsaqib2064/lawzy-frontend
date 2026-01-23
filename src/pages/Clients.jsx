@@ -336,16 +336,15 @@ export default function Clients() {
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Export Button */}
           <div className="relative export-menu-container">
-            <Button 
+            <button
               onClick={() => setShowExportMenu(!showExportMenu)}
-              variant="outline"
-              className="flex items-center gap-2 text-sm sm:text-base"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 px-4 py-2.5 sm:px-4 sm:py-2 min-w-[48px] sm:min-w-auto h-[48px] sm:h-auto border-2 border-primary-end text-primary-end hover:bg-primary-end hover:text-white font-medium rounded-lg transition-all duration-200 focus-ring"
             >
-              <Download size={16} className="sm:w-[18px] sm:h-[18px]" />
+              <Download size={22} className="sm:w-[18px] sm:h-[18px] flex-shrink-0" />
               <span className="hidden sm:inline">Export</span>
-            </Button>
+            </button>
             {showExportMenu && (
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10 py-1">
+              <div className="absolute left-0 sm:right-0 right-auto sm:left-auto mt-2 w-[calc(100vw-3rem)] sm:w-48 max-w-[280px] sm:max-w-none bg-white rounded-lg shadow-xl border-2 border-gray-200 z-50 py-2">
                 <button
                   onClick={() => {
                     try {
@@ -356,10 +355,10 @@ export default function Clients() {
                       showToast(error.message || 'Error exporting clients', 'error');
                     }
                   }}
-                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                  className="w-full px-4 py-3 text-left text-sm sm:text-base text-gray-700 hover:bg-gray-100 active:bg-gray-200 flex items-center gap-3 min-h-[48px]"
                 >
-                  <FileSpreadsheet size={16} />
-                  Export as CSV
+                  <FileSpreadsheet size={20} className="flex-shrink-0 text-green-600" />
+                  <span className="font-medium">Export as CSV</span>
                 </button>
                 <button
                   onClick={() => {
@@ -371,10 +370,10 @@ export default function Clients() {
                       showToast(error.message || 'Error exporting clients', 'error');
                     }
                   }}
-                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                  className="w-full px-4 py-3 text-left text-sm sm:text-base text-gray-700 hover:bg-gray-100 active:bg-gray-200 flex items-center gap-3 min-h-[48px]"
                 >
-                  <FileText size={16} />
-                  Export as PDF
+                  <FileText size={20} className="flex-shrink-0 text-red-600" />
+                  <span className="font-medium">Export as PDF</span>
                 </button>
               </div>
             )}

@@ -1,15 +1,34 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, Users, Briefcase, FileText, Bell, Calendar, Shield, Clock, Mail, Zap, Lock, Star, ArrowLeft, Sparkles, Database, Eye } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import Button from '../components/ui/Button';
+import { useAuth } from '../context/AuthContext';
 
 export default function Landing() {
   const navigate = useNavigate();
+  const { user, loading } = useAuth();
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  // Redirect authenticated users to dashboard
+  if (!loading && user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  // Show loading state while checking auth
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-end"></div>
+          <p className="mt-2 text-sm text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Remove handleFooterLink function - no longer needed
 
@@ -168,15 +187,33 @@ export default function Landing() {
             transition={{ delay: 0.1 }}
             className="flex items-center gap-2 sm:gap-4"
           >
-            <Link to="/login" className="text-sm sm:text-base text-gray-700 hover:text-gray-900 font-medium transition-colors px-2 sm:px-0">
-              Login
-            </Link>
-            <Link
-              to="/signup"
-              className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white rounded-lg text-sm sm:text-base font-semibold hover:shadow-lg transition-all"
-            >
-              Sign Up
-            </Link>
+            {user ? (
+              <Link
+                to="/dashboard"
+                className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white rounded-lg text-sm sm:text-base font-semibold hover:shadow-lg transition-all"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="text-sm sm:text-base text-gray-700 hover:text-gray-900 font-medium transition-colors px-2 sm:px-0">
+                  Login
+                </Link>
+                <button
+                  onClick={() => {
+                    const betaSection = document.getElementById('beta-program');
+                    if (betaSection) {
+                      betaSection.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                      navigate('/signup');
+                    }
+                  }}
+                  className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white rounded-lg text-sm sm:text-base font-semibold hover:shadow-lg transition-all"
+                >
+                  Join Beta
+                </button>
+              </>
+            )}
           </motion.div>
         </div>
       </nav>
@@ -192,50 +229,62 @@ export default function Landing() {
             >
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-50 rounded-full text-xs sm:text-sm font-medium text-purple-700 mb-4 sm:mb-6">
                 <Star size={14} className="fill-purple-600 text-purple-600" />
-                <span>Built for Solo Lawyers & Small Firms</span>
+                <span>60-Day Free Beta Phase</span>
               </div>
               
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-gray-900 leading-tight mb-4 sm:mb-6">
-                Practice Management
+                Pakistan's Most Trusted
                 <span className="block bg-gradient-to-r from-[#4F46E5] to-[#9333EA] bg-clip-text text-transparent">
-                  Made Simple
+                  Digital Diary for Lawyers
+                </span>
+                <span className="block text-2xl sm:text-3xl md:text-4xl text-purple-600 mt-2">
+                  (Beta Phase)
                 </span>
               </h1>
               
               <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800 mb-3 sm:mb-4 leading-relaxed">
-                Save Hours Every Week. Focus on What Matters Most.
+                Experience the future of legal practice.
               </p>
               
               <p className="text-base sm:text-lg lg:text-xl text-gray-600 mb-6 sm:mb-8 leading-relaxed">
-                Everything you need to manage your practice in one place. Track clients, organize cases, 
-                store documents, and never miss a deadline with automated email reminders.
+                Join our 20 founding members and get a <span className="font-bold text-purple-600">Lifetime 50% Discount</span> after the beta.
               </p>
               
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6 sm:mb-8">
-                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
-                  <Link
-                    to="/signup"
-                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white rounded-lg font-semibold hover:shadow-lg shadow-lg shadow-purple-500/30 transition-all text-sm sm:text-base"
-                  >
-                    Get Started Free
-                    <ArrowRight size={18} className="sm:w-5 sm:h-5" />
-                  </Link>
-                </motion.div>
-                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
-                  <Link
-                    to="/login"
-                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-900 rounded-lg font-semibold border-2 border-gray-200 hover:border-gray-300 transition-colors text-sm sm:text-base"
-                  >
-                    Login to Your Account
-                  </Link>
-                </motion.div>
+                {user ? (
+                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
+                    <Link
+                      to="/dashboard"
+                      className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white rounded-lg font-semibold hover:shadow-lg shadow-lg shadow-purple-500/30 transition-all text-sm sm:text-base"
+                    >
+                      Go to Dashboard
+                      <ArrowRight size={18} className="sm:w-5 sm:h-5" />
+                    </Link>
+                  </motion.div>
+                ) : (
+                  <>
+                    <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
+                      <Link
+                        to="/signup"
+                        className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white rounded-lg font-semibold hover:shadow-lg shadow-lg shadow-purple-500/30 transition-all text-sm sm:text-base"
+                      >
+                        Get Started Free
+                        <ArrowRight size={18} className="sm:w-5 sm:h-5" />
+                      </Link>
+                    </motion.div>
+                    <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
+                      <Link
+                        to="/login"
+                        className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-900 rounded-lg font-semibold border-2 border-gray-200 hover:border-gray-300 transition-colors text-sm sm:text-base"
+                      >
+                        Login to Your Account
+                      </Link>
+                    </motion.div>
+                  </>
+                )}
               </div>
               
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6 text-xs sm:text-sm text-gray-600">
-                <div className="flex items-center gap-2">
-                  <Check size={16} className="sm:w-[18px] sm:h-[18px] text-[#9333EA]" />
-                  <span>No credit card required</span>
-                </div>
                 <div className="flex items-center gap-2">
                   <Check size={16} className="sm:w-[18px] sm:h-[18px] text-[#9333EA]" />
                   <span>Free signup available</span>
@@ -1093,7 +1142,7 @@ export default function Landing() {
               {
                 step: '01',
                 title: 'Sign Up Free',
-                description: 'Create your account in seconds. No credit card required. Start with free signup.',
+                description: 'Create your account in seconds. Start with free signup.',
                 gradient: 'from-[#4F46E5] to-[#9333EA]',
               },
               {
@@ -1128,40 +1177,73 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* CTA Banner */}
-      <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6">
+      {/* Beta Program Section */}
+      <section id="beta-program" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-white via-gray-50 to-gray-50">
         <div className="max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="bg-gradient-to-r from-[#4F46E5] to-[#9333EA] rounded-2xl p-8 sm:p-10 lg:p-12 text-center shadow-2xl"
+            className="bg-white rounded-2xl p-8 sm:p-10 lg:p-12 shadow-2xl border-2 border-purple-100"
           >
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-white mb-3 sm:mb-4">
-              Ready to Simplify Your Practice?
-            </h2>
-            <p className="text-base sm:text-lg lg:text-xl text-white/90 mb-6 sm:mb-8 max-w-2xl mx-auto px-4">
-              Join solo lawyers and small firms who are managing their practice more efficiently with Lawzy. Sign up free today.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full sm:w-auto">
-                <Link
-                  to="/signup"
-                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-white text-[#9333EA] rounded-lg font-semibold hover:shadow-xl transition-all text-sm sm:text-base"
-                >
-                  Sign Up Free
-                  <ArrowRight size={18} className="sm:w-5 sm:h-5" />
-                </Link>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full sm:w-auto">
-                <Link
-                  to="/login"
-                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-white/10 text-white border-2 border-white/30 rounded-lg font-semibold hover:bg-white/20 transition-all text-sm sm:text-base"
-                >
-                  Login to Your Account
-                </Link>
-              </motion.div>
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-full mb-4">
+                <Sparkles size={18} className="text-purple-600" />
+                <span className="text-sm sm:text-base font-semibold text-purple-700">Beta Program</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-gray-900 mb-4">
+                Free for 60 Days
+              </h2>
+              <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto">
+                Join our exclusive beta program and get lifetime benefits
+              </p>
+            </div>
+
+            <div className="space-y-4 sm:space-y-5 mb-8">
+              <div className="flex items-start gap-3 sm:gap-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg border border-purple-100">
+                <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#9333EA] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Check size={16} className="text-white" />
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-900 text-base sm:text-lg mb-1">Unlimited Case & Client Storage</p>
+                  <p className="text-sm sm:text-base text-gray-600">Store unlimited clients and cases without any restrictions</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 sm:gap-4 p-4 bg-gradient-to-r from-cyan-50 to-blue-50 rounded-lg border border-cyan-100">
+                <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#06B6D4] to-[#22D3EE] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Check size={16} className="text-white" />
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-900 text-base sm:text-lg mb-1">Instant PDF & CSV Export for Court Records</p>
+                  <p className="text-sm sm:text-base text-gray-600">Export your case and client data instantly for court submissions</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 sm:gap-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg border border-purple-100">
+                <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#9333EA] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Check size={16} className="text-white" />
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-900 text-base sm:text-lg mb-1">Automated Hearing Reminders</p>
+                  <p className="text-sm sm:text-base text-gray-600">Never miss a court hearing with automated email reminders</p>
+                </div>
+              </div>
+
+            </div>
+
+            <div className="text-center">
+              <Link
+                to="/signup"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-5 bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white rounded-lg font-bold text-base sm:text-lg hover:shadow-xl transition-all"
+              >
+                Register for Free Beta
+                <ArrowRight size={20} className="sm:w-6 sm:h-6" />
+              </Link>
+              <p className="text-xs sm:text-sm text-gray-500 mt-4">
+                Limited to 20 founding members • Lifetime 50% discount after beta
+              </p>
             </div>
           </motion.div>
         </div>
@@ -1306,9 +1388,17 @@ export default function Landing() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/pricing" className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors">
-                    Pricing
-                  </Link>
+                  <button
+                    onClick={() => {
+                      const betaSection = document.getElementById('beta-program');
+                      if (betaSection) {
+                        betaSection.scrollIntoView({ behavior: 'smooth' });
+                      }
+                    }}
+                    className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors"
+                  >
+                    Join Beta
+                  </button>
                 </li>
                 <li>
                   <Link to="/privacy" className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors">
@@ -1318,11 +1408,6 @@ export default function Landing() {
                 <li>
                   <Link to="/terms" className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors">
                     Terms of Service
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/refund" className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors">
-                    Refund Policy
                   </Link>
                 </li>
                 <li>
@@ -1353,17 +1438,32 @@ export default function Landing() {
           
           {/* Bottom Bar */}
           <div className="border-t border-gray-800 pt-6 sm:pt-8">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p className="text-xs sm:text-sm text-gray-400 text-center sm:text-left">
-                &copy; {new Date().getFullYear()} Lawzy. All rights reserved.
-              </p>
-              <div className="flex items-center gap-6 text-xs sm:text-sm text-gray-400">
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p className="text-xs sm:text-sm text-gray-400 text-center sm:text-left">
+                  &copy; {new Date().getFullYear()} Lawzy. All rights reserved.
+                </p>
+                <div className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm text-gray-400">
+                  <span className="flex items-center gap-2">
+                    <Lock size={14} className="text-green-400" />
+                    <span>Secure & Encrypted</span>
+                  </span>
+                  <span className="px-2 py-1 bg-gray-800 rounded text-purple-300">Beta Version 1.0.0</span>
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="text-xs sm:text-sm text-gray-500">
+                  🔒 Your data is private. Lawzy employees cannot access your case details.
+                </p>
+              </div>
+              <div className="flex items-center justify-center gap-6 text-xs sm:text-sm text-gray-400">
                 <span>Made for Solo Lawyers & Small Firms</span>
               </div>
             </div>
           </div>
         </div>
       </footer>
+
     </div>
     </>
   );
