@@ -229,16 +229,13 @@ export default function Landing() {
             >
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-50 rounded-full text-xs sm:text-sm font-medium text-purple-700 mb-4 sm:mb-6">
                 <Star size={14} className="fill-purple-600 text-purple-600" />
-                <span>60-Day Free Beta Phase</span>
+                <span>Free Beta Phase</span>
               </div>
               
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-gray-900 leading-tight mb-4 sm:mb-6">
                 Pakistan's Most Trusted
                 <span className="block bg-gradient-to-r from-[#4F46E5] to-[#9333EA] bg-clip-text text-transparent">
                   Digital Diary for Lawyers
-                </span>
-                <span className="block text-2xl sm:text-3xl md:text-4xl text-purple-600 mt-2">
-                  (Beta Phase)
                 </span>
               </h1>
               
@@ -1192,9 +1189,6 @@ export default function Landing() {
                 <Sparkles size={18} className="text-purple-600" />
                 <span className="text-sm sm:text-base font-semibold text-purple-700">Beta Program</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-gray-900 mb-4">
-                Free for 60 Days
-              </h2>
               <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto">
                 Join our exclusive beta program and get lifetime benefits
               </p>
