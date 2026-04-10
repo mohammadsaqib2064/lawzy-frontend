@@ -354,20 +354,12 @@ export default function Settings() {
     return { strength, label: 'Strong', color: 'text-status-success' };
   }, [profileData.newPassword]);
   
-  if (loading) {
-    return (
-      <div className="max-w-7xl mx-auto flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-end"></div>
-          <p className="mt-2 text-sm text-gray-600">Loading settings...</p>
-        </div>
-      </div>
-    );
-  }
+  // No loading spinner needed - skeleton handles route-level loading
   
 
   return (
-    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+    <div className="fade-in">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="mb-4 sm:mb-6">
         <h1 className="text-2xl sm:text-3xl font-heading font-bold text-text-dark mb-1 sm:mb-2">Settings</h1>
@@ -682,6 +674,7 @@ export default function Settings() {
           </div>
         </div>
       </Modal>
+      </div>
     </div>
   );
 }

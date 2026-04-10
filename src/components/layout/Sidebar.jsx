@@ -238,7 +238,7 @@ export default function Sidebar() {
               {!isTablet && (
                 <>
                   <p className="font-medium">Version 1.0.0</p>
-                  <p className="text-gray-400 mt-1">© 2024 Lawzy</p>
+                  <p className="text-gray-400 mt-1">© 2026 Lawzy</p>
                 </>
               )}
               {isTablet && (

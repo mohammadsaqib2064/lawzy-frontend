@@ -18,16 +18,14 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [preferences, setPreferences] = useState({
     dateFormat: 'MM/DD/YYYY',
-    emailNotifications: false,  // Default unchecked - user must enable manually
+    emailNotifications: false,
   });
 
-  // Fetch user preferences when user is authenticated
   useEffect(() => {
     if (!user) {
-      // Reset preferences when user logs out
       setPreferences({
         dateFormat: 'MM/DD/YYYY',
-        emailNotifications: false,  // Default unchecked
+        emailNotifications: false,
       });
       return;
     }
@@ -42,15 +40,11 @@ export const AuthProvider = ({ children }) => {
             dateFormat: userData.preferences.dateFormat || 'MM/DD/YYYY',
             emailNotifications: userData.preferences.emailNotifications !== undefined 
               ? userData.preferences.emailNotifications 
-              : false,  // Default unchecked
+              : false,
           });
         }
       } catch (error) {
-        // Silently handle 404 errors for user profile (expected for new users)
-        // Also handle silent errors marked by api.js
-        // No need to log or show error - just use default preferences
-        // Keep default preferences on error
-        // Don't log anything - this is expected behavior for new users
+        // Silently handle errors - keep default preferences
       }
     };
 
@@ -70,21 +64,12 @@ export const AuthProvider = ({ children }) => {
     user,
     loading,
     preferences,
-    setPreferences, // Allow updating preferences (e.g., from Settings page)
+    setPreferences,
   };
 
-  // Don't render children until we know the auth state
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-end"></div>
-          <p className="mt-2 text-sm text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
-

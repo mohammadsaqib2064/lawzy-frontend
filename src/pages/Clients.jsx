@@ -314,19 +314,11 @@ export default function Clients() {
     }
   };
   
-  if (loading) {
-    return (
-      <div className="max-w-7xl mx-auto flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-end"></div>
-          <p className="mt-2 text-sm text-gray-600">Loading clients...</p>
-        </div>
-      </div>
-    );
-  }
+  // No loading spinner needed - skeleton handles route-level loading
   
   return (
-    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+    <div className="fade-in">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
@@ -688,6 +680,7 @@ export default function Clients() {
           </div>
         </div>
       </Modal>
+      </div>
     </div>
   );
 }

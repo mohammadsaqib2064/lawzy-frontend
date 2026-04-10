@@ -214,6 +214,24 @@ export default function Documents() {
     }
   }, [allItems, searchTerm, typeFilter]);
   
+  const filteredTemplates = useMemo(() => {
+    try {
+      return allItems.filter(doc => {
+        if (!doc || !doc.name) return false;
+        try {
+          const matchesSearch = doc.name.toLowerCase().includes(searchTerm.toLowerCase());
+          return matchesSearch && doc.type === 'template';
+        } catch (error) {
+          console.error('Error filtering template:', error);
+          return false;
+        }
+      });
+    } catch (error) {
+      console.error('Error filtering templates:', error);
+      return [];
+    }
+  }, [allItems, searchTerm]);
+  
   const validateField = (name, value, isTemplate = false) => {
     let error = '';
     switch (name) {
@@ -664,9 +682,11 @@ export default function Documents() {
     }
   };
   
+  // No loading spinner needed - skeleton handles route-level loading
   
   return (
-    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+    <div className="fade-in">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
@@ -713,16 +733,8 @@ export default function Documents() {
       </Card>
       
       {/* Documents Grid */}
-      {loading ? (
-        <Card>
-          <div className="py-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-end"></div>
-            <p className="mt-4 text-gray-500">Loading documents...</p>
-          </div>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredDocuments.length > 0 ? (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredDocuments.length > 0 ? (
           filteredDocuments.map((doc, index) => (
             <motion.div
               key={doc.id}
@@ -867,7 +879,61 @@ export default function Documents() {
           </div>
         )}
         </div>
-      )}
+      
+      { /* Templates Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredTemplates.length > 0 ? (
+          filteredTemplates.map((template, index) => (
+            <motion.div
+              key={template.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+            >
+              <Card className="h-full flex flex-col">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-primary-start/10 to-primary-end/10">
+                    <FileText size={24} className="text-primary-end" />
+                  </div>
+                  <Badge variant="default">
+                    Template
+                  </Badge>
+                </div>
+                
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-sm sm:text-base font-semibold text-text-dark mb-2 truncate">
+                    {template.name}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-600 mb-4 line-clamp-2">
+                    {template.description}
+                  </p>
+                </div>
+                
+                <div className="flex gap-2 mt-auto pt-4 border-t border-gray-100">
+                  <button
+                    onClick={() => handleEditTemplate(template)}
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm text-primary-end hover:bg-primary-end/10 rounded-lg transition-colors"
+                  >
+                    <Edit size={14} className="sm:w-3.5 sm:h-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteClick(template.id, 'template')}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm text-status-error hover:bg-red-50 rounded-lg transition-colors"
+                  >
+                    <Trash2 size={14} className="sm:w-3.5 sm:h-3.5" />
+                    Delete
+                  </button>
+                </div>
+              </Card>
+            </motion.div>
+          ))
+        ) : (
+          <div className="col-span-full py-12 text-center">
+            <p className="text-gray-500">No templates found</p>
+          </div>
+        )}
+      </div>
       
       {/* Upload Modal */}
       <Modal
@@ -1124,6 +1190,7 @@ export default function Documents() {
         </div>
       </Modal>
       
+      </div>
     </div>
   );
 }

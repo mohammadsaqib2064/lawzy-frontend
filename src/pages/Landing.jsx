@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Check, Users, Briefcase, FileText, Bell, Calendar, Shield, Clock, Mail, Zap, Lock, Star, ArrowLeft, Sparkles, Database, Eye } from 'lucide-react';
 import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import Button from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 
 export default function Landing() {
@@ -18,22 +17,13 @@ export default function Landing() {
     return <Navigate to="/dashboard" replace />;
   }
 
-  // Show loading state while checking auth
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-end"></div>
-          <p className="mt-2 text-sm text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
+  // No loading spinner needed - skeleton handles route-level loading
 
   // Remove handleFooterLink function - no longer needed
 
   return (
     <>
+      <div className="fade-in">
       {/* Structured Data for SEO */}
       {/* Organization Schema */}
       <script type="application/ld+json">
@@ -454,7 +444,7 @@ export default function Landing() {
             className="text-center mb-10 sm:mb-12 lg:mb-16"
           >
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-gray-900 mb-3 sm:mb-4">
-              Built for Solo Lawyers & Small Firms
+              Built for Solo Lawyers
             </h2>
             <p className="text-base sm:text-lg lg:text-xl text-gray-600 px-4">
               Simple, focused tools designed specifically for solo practitioners and small law firms (2-5 lawyers)
@@ -891,7 +881,7 @@ export default function Landing() {
               transition={{ duration: 0.6 }}
             >
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-gray-900 mb-4 sm:mb-6">
-                Why Solo Lawyers & Small Firms Choose Lawzy
+                Why Solo Lawyers Choose Lawzy
               </h2>
               <p className="text-base sm:text-lg lg:text-xl text-gray-600 mb-6 sm:mb-8">
                 Built specifically for solo practitioners and small law firms who need a straightforward, reliable way to manage their practice.
@@ -1447,18 +1437,19 @@ export default function Landing() {
               </div>
               <div className="text-center">
                 <p className="text-xs sm:text-sm text-gray-500">
-                  🔒 Your data is private. Lawzy employees cannot access your case details.
+                  Your data is private. Lawzy employees cannot access your case details.
                 </p>
               </div>
               <div className="flex items-center justify-center gap-6 text-xs sm:text-sm text-gray-400">
-                <span>Made for Solo Lawyers & Small Firms</span>
+                <span>Made for Solo Lawyers</span>
               </div>
             </div>
           </div>
         </div>
       </footer>
 
-    </div>
+      </div>
+      </div>
     </>
   );
 }
