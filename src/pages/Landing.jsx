@@ -223,7 +223,7 @@ export default function Landing() {
               </div>
               
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-gray-900 leading-tight mb-4 sm:mb-6">
-                Pakistan's Most Trusted
+                Pakistan's First
                 <span className="block bg-gradient-to-r from-[#4F46E5] to-[#9333EA] bg-clip-text text-transparent">
                   Digital Diary for Lawyers
                 </span>
@@ -232,11 +232,7 @@ export default function Landing() {
               <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800 mb-3 sm:mb-4 leading-relaxed">
                 Experience the future of legal practice.
               </p>
-              
-              <p className="text-base sm:text-lg lg:text-xl text-gray-600 mb-6 sm:mb-8 leading-relaxed">
-                Join our 20 founding members and get a <span className="font-bold text-purple-600">Lifetime 50% Discount</span> after the beta.
-              </p>
-              
+
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6 sm:mb-8">
                 {user ? (
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
@@ -1226,7 +1222,7 @@ export default function Landing() {
                 <ArrowRight size={20} className="sm:w-6 sm:h-6" />
               </Link>
               <p className="text-xs sm:text-sm text-gray-500 mt-4">
-                Limited to 20 founding members • Lifetime 50% discount after beta
+                Don't forget to give feedback
               </p>
             </div>
           </motion.div>
@@ -1441,7 +1437,7 @@ export default function Landing() {
                 </p>
               </div>
               <div className="flex items-center justify-center gap-6 text-xs sm:text-sm text-gray-400">
-                <span>Made for Solo Lawyers</span>
+                <span>Made for Pakistani Lawyers</span>
               </div>
             </div>
           </div>
