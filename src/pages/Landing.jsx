@@ -33,7 +33,7 @@ export default function Landing() {
           "name": "Lawzy",
           "url": "https://lawzy.online",
           "logo": "https://lawzy.online/logo.png",
-          "description": "Legal practice management software for solo lawyers and small law firms",
+          "description": "Legal practice management software",
           "email": "lawzy.team@gmail.com",
           "contactPoint": {
             "@type": "ContactPoint",
@@ -64,7 +64,7 @@ export default function Landing() {
             "ratingValue": "4.8",
             "ratingCount": "150"
           },
-          "description": "Legal practice management software for solo lawyers and small law firms. Manage clients, cases, documents, and deadlines in one place.",
+          "description": "Legal practice management software. Manage clients, cases, documents, and deadlines in one place.",
           "url": "https://lawzy.online",
           "logo": "https://lawzy.online/logo.png",
           "screenshot": "https://lawzy.online/screenshot.png",
@@ -78,7 +78,7 @@ export default function Landing() {
           ],
           "audience": {
             "@type": "Audience",
-            "audienceType": "Solo Lawyers and Small Law Firms"
+            "audienceType": "Lawyers"
           },
           "publisher": {
             "@type": "Organization",
@@ -118,7 +118,7 @@ export default function Landing() {
               "name": "What is Lawzy?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Lawzy is a legal practice management software designed specifically for solo lawyers and small law firms. It helps you manage clients, track cases, store documents, and never miss deadlines with automated email reminders."
+                "text": "Lawzy is a legal practice management software designed specifically for Lawyers. It helps you manage clients, track cases, store documents, and never miss deadlines with automated email reminders."
               }
             },
             {
@@ -126,7 +126,7 @@ export default function Landing() {
               "name": "Who is Lawzy for?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Lawzy is built for solo practitioners and small law firms (2-5 lawyers) who need simple, effective practice management without enterprise-level complexity."
+                "text": "Lawzy is built for Pakistani Lawyers who need simple, effective practice management without enterprise-level complexity."
               }
             },
             {
@@ -378,7 +378,7 @@ export default function Landing() {
               Everything You Need to Run Your Practice
             </h2>
             <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto px-4">
-              A complete practice management solution designed for solo lawyers and small law firms.
+              A complete practice management solution designed for Lawyers.
             </p>
           </motion.div>
           
@@ -440,10 +440,10 @@ export default function Landing() {
             className="text-center mb-10 sm:mb-12 lg:mb-16"
           >
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-gray-900 mb-3 sm:mb-4">
-              Built for Solo Lawyers
+              Built for Lawyers
             </h2>
             <p className="text-base sm:text-lg lg:text-xl text-gray-600 px-4">
-              Simple, focused tools designed specifically for solo practitioners and small law firms (2-5 lawyers)
+              Simple, focused tools designed specifically for Pakistani Lawyers 
             </p>
           </motion.div>
 
@@ -877,10 +877,10 @@ export default function Landing() {
               transition={{ duration: 0.6 }}
             >
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-gray-900 mb-4 sm:mb-6">
-                Why Solo Lawyers Choose Lawzy
+                Why Lawyers Choose Lawzy
               </h2>
               <p className="text-base sm:text-lg lg:text-xl text-gray-600 mb-6 sm:mb-8">
-                Built specifically for solo practitioners and small law firms who need a straightforward, reliable way to manage their practice.
+                Built specifically for Pakistani Lawyers who need a straightforward, reliable way to manage their practice.
               </p>
               
               <div className="space-y-4 sm:space-y-6">
@@ -1022,85 +1022,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Perfect For Section */}
-      <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-gray-50 to-white">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-10 sm:mb-12 lg:mb-16"
-          >
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-gray-900 mb-3 sm:mb-4">
-              Perfect For
-            </h2>
-            <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto px-4">
-              Designed specifically for solo practitioners and small law firms who need simple, effective practice management.
-            </p>
-          </motion.div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1, duration: 0.6 }}
-              className="bg-white rounded-xl p-6 sm:p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-shadow"
-            >
-              <div className="w-14 h-14 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#9333EA] flex items-center justify-center mb-4 shadow-lg">
-                <Users size={28} className="text-white" />
-              </div>
-              <h3 className="text-xl sm:text-2xl font-heading font-bold text-gray-900 mb-3">Solo Practitioners</h3>
-              <p className="text-sm sm:text-base text-gray-600 mb-4">
-                Individual lawyers managing their own practice. Perfect for those who need simple, focused tools without unnecessary complexity.
-              </p>
-              <ul className="space-y-2">
-                {[
-                  'Individual practice management',
-                  'Simple client and case tracking',
-                  'Personal document storage',
-                  'Deadline reminders',
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <Check size={18} className="text-[#9333EA] flex-shrink-0 mt-0.5" />
-                    <span className="text-sm text-gray-700">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-            
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="bg-white rounded-xl p-6 sm:p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-shadow"
-            >
-              <div className="w-14 h-14 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#22D3EE] flex items-center justify-center mb-4 shadow-lg">
-                <Briefcase size={28} className="text-white" />
-              </div>
-              <h3 className="text-xl sm:text-2xl font-heading font-bold text-gray-900 mb-3">Small Law Firms</h3>
-              <p className="text-sm sm:text-base text-gray-600 mb-4">
-                Small law firms with 2-5 lawyers. Ideal for teams who need basic practice management without enterprise-level complexity.
-              </p>
-              <ul className="space-y-2">
-                {[
-                  'Team practice management',
-                  'Shared client database',
-                  'Collaborative case tracking',
-                  'Centralized document storage',
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <Check size={18} className="text-[#22D3EE] flex-shrink-0 mt-0.5" />
-                    <span className="text-sm text-gray-700">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          </div>
-        </div>
-      </section>
 
       {/* How It Works Section */}
       <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 bg-white">
@@ -1321,7 +1242,7 @@ export default function Landing() {
                 <span className="text-xl sm:text-2xl font-heading font-bold text-white">Lawzy</span>
               </div>
               <p className="text-sm sm:text-base text-gray-400 mb-4 leading-relaxed">
-                Practice management software designed for solo lawyers and small law firms. Simple, secure, and efficient.
+                Practice management software designed for Lawyers. Simple, secure, and efficient.
               </p>
               <div className="flex flex-col gap-2 text-sm text-gray-400">
                 <p>
