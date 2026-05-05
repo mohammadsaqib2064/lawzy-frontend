@@ -122,7 +122,7 @@ export default function Landing() {
               "name": "Who is Lawzy for?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Lawzy is built for Pakistani Lawyers who need simple, effective practice management without enterprise-level complexity."
+                "text": "Lawzy is built for lawyers who need simple, effective practice management without enterprise-level complexity."
               }
             },
             {
@@ -219,7 +219,7 @@ export default function Landing() {
               </div>
               
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-gray-900 leading-tight mb-4 sm:mb-6">
-                Pakistan's First
+                A Modern
                 <span className="block bg-gradient-to-r from-[#4F46E5] to-[#9333EA] bg-clip-text text-transparent">
                   Digital Diary for Lawyers
                 </span>
@@ -439,7 +439,7 @@ export default function Landing() {
               Built for Lawyers
             </h2>
             <p className="text-base sm:text-lg lg:text-xl text-gray-600 px-4">
-              Simple, focused tools designed specifically for Pakistani Lawyers 
+              Simple, focused tools designed specifically for lawyers 
             </p>
           </motion.div>
 
@@ -876,7 +876,7 @@ export default function Landing() {
                 Why Lawyers Choose Lawzy
               </h2>
               <p className="text-base sm:text-lg lg:text-xl text-gray-600 mb-6 sm:mb-8">
-                Built specifically for Pakistani Lawyers who need a straightforward, reliable way to manage their practice.
+                Built for lawyers who need a straightforward, reliable way to manage their practice.
               </p>
               
               <div className="space-y-4 sm:space-y-6">
@@ -1354,7 +1354,7 @@ export default function Landing() {
                 </p>
               </div>
               <div className="flex items-center justify-center gap-6 text-xs sm:text-sm text-gray-400">
-                <span>Made for Pakistani Lawyers</span>
+                <span>Made for modern legal teams</span>
               </div>
             </div>
           </div>
