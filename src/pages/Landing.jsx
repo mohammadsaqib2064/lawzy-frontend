@@ -17,10 +17,6 @@ export default function Landing() {
     return <Navigate to="/dashboard" replace />;
   }
 
-  // No loading spinner needed - skeleton handles route-level loading
-
-  // Remove handleFooterLink function - no longer needed
-
   return (
     <>
       <div className="fade-in">
@@ -191,16 +187,16 @@ export default function Landing() {
                 </Link>
                 <button
                   onClick={() => {
-                    const betaSection = document.getElementById('beta-program');
-                    if (betaSection) {
-                      betaSection.scrollIntoView({ behavior: 'smooth' });
+                    const ctaSection = document.getElementById('get-started');
+                    if (ctaSection) {
+                      ctaSection.scrollIntoView({ behavior: 'smooth' });
                     } else {
                       navigate('/signup');
                     }
                   }}
                   className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white rounded-lg text-sm sm:text-base font-semibold hover:shadow-lg transition-all"
                 >
-                  Join Beta
+                  Get Started
                 </button>
               </>
             )}
@@ -219,7 +215,7 @@ export default function Landing() {
             >
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-50 rounded-full text-xs sm:text-sm font-medium text-purple-700 mb-4 sm:mb-6">
                 <Star size={14} className="fill-purple-600 text-purple-600" />
-                <span>Free Beta Phase</span>
+                <span>Free Plan Available</span>
               </div>
               
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-gray-900 leading-tight mb-4 sm:mb-6">
@@ -1081,8 +1077,8 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Beta Program Section */}
-      <section id="beta-program" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-white via-gray-50 to-gray-50">
+      {/* Get Started Section */}
+      <section id="get-started" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-white via-gray-50 to-gray-50">
         <div className="max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -1094,10 +1090,10 @@ export default function Landing() {
             <div className="text-center mb-8">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-full mb-4">
                 <Sparkles size={18} className="text-purple-600" />
-                <span className="text-sm sm:text-base font-semibold text-purple-700">Beta Program</span>
+                <span className="text-sm sm:text-base font-semibold text-purple-700">Get Started</span>
               </div>
               <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto">
-                Join our exclusive beta program and get lifetime benefits
+                Start using Lawzy today and unlock full productivity benefits
               </p>
             </div>
 
@@ -1139,11 +1135,11 @@ export default function Landing() {
                 to="/signup"
                 className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-5 bg-gradient-to-r from-[#4F46E5] to-[#9333EA] text-white rounded-lg font-bold text-base sm:text-lg hover:shadow-xl transition-all"
               >
-                Register for Free Beta
+                Create Free Account
                 <ArrowRight size={20} className="sm:w-6 sm:h-6" />
               </Link>
               <p className="text-xs sm:text-sm text-gray-500 mt-4">
-                Don't forget to give feedback
+                Start in minutes with no setup hassle
               </p>
             </div>
           </motion.div>
@@ -1291,14 +1287,14 @@ export default function Landing() {
                 <li>
                   <button
                     onClick={() => {
-                      const betaSection = document.getElementById('beta-program');
-                      if (betaSection) {
-                        betaSection.scrollIntoView({ behavior: 'smooth' });
+                      const ctaSection = document.getElementById('get-started');
+                      if (ctaSection) {
+                        ctaSection.scrollIntoView({ behavior: 'smooth' });
                       }
                     }}
                     className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors"
                   >
-                    Join Beta
+                    Get Started
                   </button>
                 </li>
                 <li>
@@ -1349,7 +1345,7 @@ export default function Landing() {
                     <Lock size={14} className="text-green-400" />
                     <span>Secure & Encrypted</span>
                   </span>
-                  <span className="px-2 py-1 bg-gray-800 rounded text-purple-300">Beta Version 1.0.0</span>
+                  <span className="px-2 py-1 bg-gray-800 rounded text-purple-300">Version 1.0.0</span>
                 </div>
               </div>
               <div className="text-center">

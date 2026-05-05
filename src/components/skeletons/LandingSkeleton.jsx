@@ -31,7 +31,7 @@ export default function LandingSkeleton() {
           <div className="max-w-7xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
               <div className="space-y-4 sm:space-y-6">
-                {/* Beta Badge */}
+                {/* Highlight Badge */}
                 <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-50 rounded-full text-xs sm:text-sm font-medium text-purple-700 mb-4 sm:mb-6">
                   <Skeleton height={14} width={14} circle />
                   <Skeleton height={16} width={100} />
