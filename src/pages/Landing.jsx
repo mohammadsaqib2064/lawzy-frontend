@@ -1308,8 +1308,8 @@ export default function Landing() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/ownership-statement" className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors">
-                    Ownership Statement
+                  <Link to="/contact" className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors">
+                    Contact
                   </Link>
                 </li>
               </ul>

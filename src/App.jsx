@@ -18,7 +18,6 @@ import ForgotPasswordSkeleton from './components/skeletons/ForgotPasswordSkeleto
 import PricingSkeleton from './components/skeletons/PricingSkeleton';
 import PrivacySkeleton from './components/skeletons/PrivacySkeleton';
 import TermsSkeleton from './components/skeletons/TermsSkeleton';
-import OwnershipStatementSkeleton from './components/skeletons/OwnershipStatementSkeleton';
 import FeaturesSkeleton from './components/skeletons/FeaturesSkeleton';
 import ContactSkeleton from './components/skeletons/ContactSkeleton';
 import FeedbackSkeleton from './components/skeletons/FeedbackSkeleton';
@@ -32,7 +31,6 @@ const Pricing = lazy(() => import('./pages/Pricing'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 // const RefundPolicy = lazy(() => import('./pages/RefundPolicy')); // Temporarily removed - will add back with Pricing page
-const OwnershipStatement = lazy(() => import('./pages/OwnershipStatement'));
 const Features = lazy(() => import('./pages/Features'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Clients = lazy(() => import('./pages/Clients'));
@@ -92,11 +90,6 @@ function App() {
                 <RefundPolicy />
               </Suspense>
             } /> */}
-            <Route path="/ownership-statement" element={
-              <Suspense fallback={<OwnershipStatementSkeleton />}>
-                <OwnershipStatement />
-              </Suspense>
-            } />
             <Route path="/features" element={
               <Suspense fallback={<FeaturesSkeleton />}>
                 <Features />
