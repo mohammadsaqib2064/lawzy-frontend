@@ -5,7 +5,6 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   safelist: [
-    // Blue colors for Settings page (Email Notifications & Password Security) - Very light backgrounds
     'bg-blue-25',
     'bg-blue-50',
     'bg-blue-100',

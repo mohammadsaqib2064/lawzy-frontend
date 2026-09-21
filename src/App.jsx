@@ -22,7 +22,6 @@ import FeaturesSkeleton from './components/skeletons/FeaturesSkeleton';
 import ContactSkeleton from './components/skeletons/ContactSkeleton';
 import FeedbackSkeleton from './components/skeletons/FeedbackSkeleton';
 
-// Lazy load all pages for code splitting
 const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
@@ -48,7 +47,6 @@ function App() {
         <Router>
           <ScrollToTop />
           <Routes>
-            {/* Public routes */}
             <Route path="/" element={
               <Suspense fallback={<LandingSkeleton />}>
                 <Landing />
@@ -100,9 +98,6 @@ function App() {
                  <Contact />
                </Suspense>
             } />
-            
-           
-            {/* Protected routes */}
             <Route path="/*" element={
               <Layout>
                 <Routes>
@@ -155,7 +150,6 @@ function App() {
                       </Suspense>
                     </ProtectedRoute>
                   } />
-                  {/* Fallback to avoid blank layout on unknown routes */}
                   <Route path="*" element={<Navigate to="/dashboard" replace />} />
                 </Routes>
               </Layout>

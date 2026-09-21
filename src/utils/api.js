@@ -3,9 +3,6 @@ import { auth } from '../firebase';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 const IS_DEV = import.meta.env.DEV;
 
-/**
- * Get Firebase ID token for authentication (helper function)
- */
 const getAuthToken = async () => {
   const user = auth.currentUser;
   if (!user) {
@@ -14,17 +11,12 @@ const getAuthToken = async () => {
   return await user.getIdToken();
 };
 
-/**
- * Make API request to backend
- */
 const apiRequest = async (endpoint, options = {}) => {
   try {
-    // Make token optional - don't require for public endpoints
     let token = null;
     try {
       token = await getAuthToken();
     } catch (error) {
-      // If no token available (public endpoint), continue without it
       if (options.requireAuth) {
         throw error;
       }
@@ -35,7 +27,6 @@ const apiRequest = async (endpoint, options = {}) => {
       ...options.headers,
     };
     
-    // Only add Authorization header if token is available
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
@@ -49,14 +40,11 @@ const apiRequest = async (endpoint, options = {}) => {
     try {
       data = await response.json();
     } catch (e) {
-      // If response is not JSON, use status text
       throw new Error(`API Error: ${response.status} ${response.statusText}`);
     }
 
     if (!response.ok) {
       const errorMessage = data.message || data.error || `API Error: ${response.statusText}`;
-      
-      // Suppress console errors for 404 on /users/profile (expected for new users)
       const suppressError = response.status === 404 && endpoint === '/users/profile';
       
       if (!suppressError) {
@@ -67,10 +55,9 @@ const apiRequest = async (endpoint, options = {}) => {
         });
       }
       
-      // For 404 on /users/profile, throw a special error that can be caught silently
       if (suppressError) {
         const silentError = new Error(errorMessage);
-        silentError.isSilent = true; // Mark as silent error
+        silentError.isSilent = true;
         throw silentError;
       }
       
@@ -79,7 +66,6 @@ const apiRequest = async (endpoint, options = {}) => {
 
     return data;
   } catch (error) {
-    // Handle network errors (ERR_NAME_NOT_RESOLVED, etc.)
     if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
       console.error('Network Error: Backend server may not be running or accessible');
       throw new Error(
@@ -89,13 +75,10 @@ const apiRequest = async (endpoint, options = {}) => {
       );
     }
     
-    // Suppress console errors for silent errors (404 on /users/profile)
     if (error.isSilent) {
-      // Don't log - silently rethrow
       throw error;
     }
-    
-    // Suppress console errors for 404 on /users/profile (expected for new users)
+
     const suppressError = error.message && (
       error.message.includes('User profile not found') ||
       error.message.includes('404') && endpoint === '/users/profile'
@@ -109,9 +92,6 @@ const apiRequest = async (endpoint, options = {}) => {
   }
 };
 
-/**
- * Make public API request (no auth token required)
- */
 const publicApiRequest = async (endpoint, options = {}) => {
   try {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -155,11 +135,7 @@ const publicApiRequest = async (endpoint, options = {}) => {
   }
 };
 
-/**
- * API methods for different resources
- */
 export const api = {
-  // Clients
   clients: {
     getAll: () => apiRequest('/clients'),
     getById: (id) => apiRequest(`/clients/${id}`),
@@ -176,7 +152,6 @@ export const api = {
     }),
   },
 
-  // Cases
   cases: {
     getAll: (params = {}) => {
       const queryString = new URLSearchParams(params).toString();
@@ -196,7 +171,6 @@ export const api = {
     }),
   },
 
-  // Reminders
   reminders: {
     getAll: (params = {}) => {
       const queryString = new URLSearchParams(params).toString();
@@ -216,9 +190,7 @@ export const api = {
     }),
   },
 
-  // Auth
   auth: {
-    // Require auth token to prevent abuse; backend also validates email matches token user
     sendWelcomeEmail: (data) => apiRequest('/auth/welcome-email', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -230,7 +202,6 @@ export const api = {
     }),
   },
 
-  // Users
   users: {
     getProfile: () => apiRequest('/users/profile'),
     updateProfile: (data) => apiRequest('/users/profile', {
@@ -239,7 +210,6 @@ export const api = {
     }),
   },
 
-  // Uploads
   uploads: {
     uploadFile: async (file, documentId) => {
       const token = await getAuthToken();
@@ -277,7 +247,6 @@ export const api = {
     }),
   },
 
-  // Documents
   documents: {
     getAll: () => apiRequest('/documents'),
     getById: (id) => apiRequest(`/documents/${id}`),
@@ -294,7 +263,6 @@ export const api = {
     }),
   },
 
-  // Templates
   templates: {
     getAll: () => apiRequest('/templates'),
     getById: (id) => apiRequest(`/templates/${id}`),
