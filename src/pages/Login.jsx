@@ -7,6 +7,7 @@ import Input from '../components/ui/Input';
 import PasswordInput from '../components/ui/PasswordInput';
 import Card from '../components/ui/Card';
 import { useToast } from '../components/ui/Toast';
+import { useAuth } from '../context/AuthContext';
 import { auth, googleProvider } from '../firebase';
 import { validateEmail } from '../utils/validation';
 import { ensureGoogleUserProfile, googleAuthErrorMessage } from '../utils/googleAuth';
@@ -15,10 +16,12 @@ let googleRedirectHandled = false;
 
 export default function Login() {
   const { showToast } = useToast();
+  const { user: authUser } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const [googleRedirectUserId, setGoogleRedirectUserId] = useState(null);
 
   useEffect(() => {
     if (googleRedirectHandled) return;
@@ -31,7 +34,7 @@ export default function Login() {
 
         const isNewUser = await ensureGoogleUserProfile(result.user);
         showToast(isNewUser ? 'Account created successfully!' : 'Login successful!', 'success');
-        navigate('/dashboard');
+        setGoogleRedirectUserId(result.user.uid);
       } catch (error) {
         showToast(googleAuthErrorMessage(error, 'sign in'), 'error');
       }
@@ -39,6 +42,12 @@ export default function Login() {
 
     completeGoogleRedirect();
   }, [navigate, showToast]);
+
+  useEffect(() => {
+    if (googleRedirectUserId && authUser?.uid === googleRedirectUserId) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [authUser, googleRedirectUserId, navigate]);
   
   const validateField = (name, value) => {
     let error = '';
