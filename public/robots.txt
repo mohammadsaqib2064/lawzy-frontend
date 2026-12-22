@@ -11,5 +11,5 @@ Disallow: /reminders
 Disallow: /settings
 
 # Sitemap
-Sitemap: https://lawzy.online/sitemap.xml
+Sitemap: https://lawzy-frontend.vercel.app/sitemap.xml
 

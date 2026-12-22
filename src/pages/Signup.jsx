@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { createUserWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { createUserWithEmailAndPassword, getRedirectResult, signInWithRedirect } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import PasswordInput from '../components/ui/PasswordInput';
@@ -11,7 +11,10 @@ import { useToast } from '../components/ui/Toast';
 import { auth, db, googleProvider } from '../firebase';
 import { validateEmail, validatePassword, validatePasswordMatch, validateLength, LIMITS } from '../utils/validation';
 import api from '../utils/api';
+import { ensureGoogleUserProfile, googleAuthErrorMessage } from '../utils/googleAuth';
 import { X } from 'lucide-react';
+
+let googleRedirectHandled = false;
 
 export default function Signup() {
   const { showToast } = useToast();
@@ -29,6 +32,26 @@ export default function Signup() {
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [modalType, setModalType] = useState('terms');
+
+  useEffect(() => {
+    if (googleRedirectHandled) return;
+    googleRedirectHandled = true;
+
+    const completeGoogleRedirect = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (!result?.user) return;
+
+        const isNewUser = await ensureGoogleUserProfile(result.user);
+        showToast(isNewUser ? 'Account created successfully!' : 'Login successful!', 'success');
+        navigate('/dashboard');
+      } catch (error) {
+        showToast(googleAuthErrorMessage(error, 'sign up'), 'error');
+      }
+    };
+
+    completeGoogleRedirect();
+  }, [navigate, showToast]);
   
   const validateField = (name, value) => {
     let error = '';
@@ -199,94 +222,9 @@ export default function Signup() {
 
   const handleGoogleSignUp = async () => {
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const user = result.user;
-      
-      if (!user.email || !user.uid) {
-        throw new Error('Invalid user data received from Google');
-      }
-      
-      const sanitizeString = (str, maxLength = 255) => {
-        if (!str || typeof str !== 'string') return '';
-        return str.trim().slice(0, maxLength).replace(/[<>\"']/g, '');
-      };
-      
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(user.email)) {
-        throw new Error('Invalid email format from Google');
-      }
-      
-      const userDocRef = doc(db, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-      
-      if (!userDoc.exists()) {
-        const userData = {
-          fullName: sanitizeString(user.displayName || '', LIMITS.NAME.max),
-          email: user.email.toLowerCase().trim(),
-          phone: "",
-          stats: {
-            totalClients: 0,
-            totalCases: 0,
-            totalDocuments: 0,
-            totalReminders: 0,
-            totalTemplates: 0
-          },
-          preferences: {
-            dateFormat: "MM/DD/YYYY",
-            emailNotifications: false
-          },
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          authProvider: 'google'
-        };
-        
-        await setDoc(userDocRef, userData);
-        
-        api.auth.sendWelcomeEmail({
-          email: user.email,
-          fullName: sanitizeString(user.displayName || '', LIMITS.NAME.max)
-        }).catch(error => {
-          console.error('Failed to send welcome email:', error);
-        });
-        
-        showToast('Account created successfully!', 'success');
-      } else {
-        showToast('Login successful!', 'success');
-      }
-      
-      navigate('/dashboard');
+      await signInWithRedirect(auth, googleProvider);
     } catch (error) {
-      let errorMessage = 'An error occurred during Google sign up. Please try again.';
-      
-      if (error.code === 'auth/popup-closed-by-user') {
-        errorMessage = 'Sign up was cancelled. Please try again.';
-      } else if (error.code === 'auth/popup-blocked') {
-        errorMessage = 'Popup was blocked. Please allow popups and try again.';
-      } else if (error.code === 'auth/network-request-failed') {
-        errorMessage = 'Network error. Please check your connection and try again.';
-      } else if (error.code === 'auth/account-exists-with-different-credential') {
-        errorMessage = 'An account already exists with this email. Please sign in instead.';
-      } else if (error.code === 'auth/unauthorized-domain') {
-        errorMessage = 'This domain is not authorized. Please contact support.';
-        console.error('Unauthorized domain attempt');
-      } else if (error.code === 'auth/operation-not-allowed') {
-        errorMessage = 'Google sign-in is not enabled. Please contact support.';
-        console.error('Google provider not enabled');
-      } else if (error.code === 'permission-denied') {
-        errorMessage = 'Permission denied. Please check your Firestore rules.';
-        console.error('Firestore permission error:', error);
-      } else if (error.message && (error.message.includes('Invalid user data') || error.message.includes('Invalid email'))) {
-        errorMessage = 'Validation failed. Please try again.';
-        console.error('Invalid user data from Google', error.message);
-      }
-      
-      console.error('Google sign up error:', {
-        code: error.code,
-        message: error.message?.substring(0, 100),
-        timestamp: new Date().toISOString()
-      });
-      
-      showToast(errorMessage, 'error');
+      showToast(googleAuthErrorMessage(error, 'sign up'), 'error');
     }
   };
 

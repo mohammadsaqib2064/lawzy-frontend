@@ -245,8 +245,8 @@ export default function Privacy() {
                 </p>
                 <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                   <p className="font-semibold text-gray-900">Lawzy Support</p>
-                  <p className="text-gray-600">Email: support@lawzy.online</p>
-                  <p className="text-gray-600">Website: lawzy.online</p>
+                  <p className="text-gray-600">Email: lawzy.team@gmail.com</p>
+                  <p className="text-gray-600">Website: lawzy-frontend.vercel.app</p>
                 </div>
               </div>
             </section>

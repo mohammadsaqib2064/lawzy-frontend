@@ -2,7 +2,7 @@
 
 React frontend for Lawzy, a legal practice management web app for solo lawyers and small firms.
 
-Live site: [https://lawzy.online](https://lawzy.online)
+Live site: [https://lawzy-frontend.vercel.app](https://lawzy-frontend.vercel.app)
 
 ## Overview
 
@@ -65,7 +65,7 @@ src/
   pages/                public + authenticated screens
   utils/api.js          backend API client
 index.html
-vercel.json             host redirect www → apex, SPA rewrites, security headers
+vercel.json             SPA rewrites and security headers
 ```
 
 `src/pages/RefundPolicy.jsx` exists but is not mounted. The `/refund` route is commented out in `App.jsx`.
@@ -116,13 +116,13 @@ Output is `dist/`. Console statements are stripped in production (`vite.config.j
 
 ## Deployment
 
-`vercel.json` is configured for Vercel:
+`vercel.json` is configured for Vercel. The canonical production frontend origin is
+[https://lawzy-frontend.vercel.app](https://lawzy-frontend.vercel.app):
 
-- Permanent redirect `www.lawzy.online` → `https://lawzy.online/:path*`
 - SPA rewrite of all paths to `index.html`
 - Security headers: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, HSTS
 
-Set the same `VITE_*` variables in the Vercel project. Production `VITE_API_BASE_URL` must point at the deployed backend; it is not stored in this repo.
+Set the same `VITE_*` variables in the Vercel project. Production `VITE_API_BASE_URL` must point at the deployed backend; it is not stored in this repo. Use the canonical origin when configuring frontend domain allowlists (such as Firebase authorized domains). Add any custom domain only after it is configured and verified in Vercel.
 
 ## Backend
 
@@ -130,4 +130,4 @@ API repository: [https://github.com/mohammadsaqib2064/lawzy-backend](https://git
 
 ## Live demo
 
-[https://lawzy.online](https://lawzy.online)
+[https://lawzy-frontend.vercel.app](https://lawzy-frontend.vercel.app)

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const BASE_URL = 'https://lawzy.online';
+const BASE_URL = 'https://lawzy-frontend.vercel.app';
 
 export default function CanonicalURL() {
   const { pathname } = useLocation();

@@ -27,8 +27,8 @@ export default function Landing() {
           "@context": "https://schema.org",
           "@type": "Organization",
           "name": "Lawzy",
-          "url": "https://lawzy.online",
-          "logo": "https://lawzy.online/logo.png",
+          "url": "https://lawzy-frontend.vercel.app",
+          "logo": "https://lawzy-frontend.vercel.app/logo.png",
           "description": "Legal practice management software",
           "email": "lawzy.team@gmail.com",
           "contactPoint": {
@@ -37,7 +37,7 @@ export default function Landing() {
             "contactType": "Customer Service"
           },
           "sameAs": [
-            "https://lawzy.online"
+            "https://lawzy-frontend.vercel.app"
           ]
         })}
       </script>
@@ -61,9 +61,8 @@ export default function Landing() {
             "ratingCount": "150"
           },
           "description": "Legal practice management software. Manage clients, cases, documents, and deadlines in one place.",
-          "url": "https://lawzy.online",
-          "logo": "https://lawzy.online/logo.png",
-          "screenshot": "https://lawzy.online/screenshot.png",
+          "url": "https://lawzy-frontend.vercel.app",
+          "logo": "https://lawzy-frontend.vercel.app/logo.png",
           "featureList": [
             "Client Management",
             "Case Tracking",
@@ -81,7 +80,7 @@ export default function Landing() {
             "name": "Lawzy",
             "logo": {
               "@type": "ImageObject",
-              "url": "https://lawzy.online/logo.png"
+              "url": "https://lawzy-frontend.vercel.app/logo.png"
             }
           }
         })}
@@ -97,7 +96,7 @@ export default function Landing() {
               "@type": "ListItem",
               "position": 1,
               "name": "Home",
-              "item": "https://lawzy.online"
+              "item": "https://lawzy-frontend.vercel.app"
             }
           ]
         })}
@@ -291,7 +290,7 @@ export default function Landing() {
                       <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-400"></div>
                     </div>
                     <div className="flex-1 bg-white rounded px-2 py-1 mx-2 text-xs text-gray-400">
-                      lawzy.online
+                      lawzy-frontend.vercel.app
                     </div>
                   </div>
                   
@@ -490,7 +489,7 @@ export default function Landing() {
                       <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-400"></div>
                     </div>
                     <div className="flex-1 bg-white rounded px-2 py-1 mx-2 text-xs text-gray-400">
-                      lawzy.online
+                      lawzy-frontend.vercel.app
                     </div>
                   </div>
                   
@@ -599,7 +598,7 @@ export default function Landing() {
                       <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-400"></div>
                     </div>
                     <div className="flex-1 bg-white rounded px-2 py-1 mx-2 text-xs text-gray-400">
-                      lawzy.online
+                      lawzy-frontend.vercel.app
                     </div>
                   </div>
                   
@@ -701,7 +700,7 @@ export default function Landing() {
                       <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-400"></div>
                     </div>
                     <div className="flex-1 bg-white rounded px-2 py-1 mx-2 text-xs text-gray-400">
-                      lawzy.online
+                      lawzy-frontend.vercel.app
                     </div>
                   </div>
                   
@@ -803,7 +802,7 @@ export default function Landing() {
                       <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-400"></div>
                     </div>
                     <div className="flex-1 bg-white rounded px-2 py-1 mx-2 text-xs text-gray-400">
-                      lawzy.online
+                      lawzy-frontend.vercel.app
                     </div>
                   </div>
                   
@@ -1244,7 +1243,7 @@ export default function Landing() {
                 <p>
                   Email: <a href="mailto:lawzy.team@gmail.com" className="hover:text-white transition-colors underline">lawzy.team@gmail.com</a>
                 </p>
-                <p>Website: lawzy.online</p>
+                <p>Website: lawzy-frontend.vercel.app</p>
               </div>
             </div>
             
