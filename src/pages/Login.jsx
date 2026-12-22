@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { getRedirectResult, signInWithEmailAndPassword, signInWithRedirect } from 'firebase/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import PasswordInput from '../components/ui/PasswordInput';
 import Card from '../components/ui/Card';
 import { useToast } from '../components/ui/Toast';
 import { useAuth } from '../context/AuthContext';
-import { auth, googleProvider } from '../firebase';
+import { auth } from '../firebase';
 import { validateEmail } from '../utils/validation';
-import { ensureGoogleUserProfile, googleAuthErrorMessage } from '../utils/googleAuth';
+import { ensureGoogleUserProfile, getGoogleRedirectResultOnce, googleAuthErrorMessage, startGoogleSignIn } from '../utils/googleAuth';
 
 let googleRedirectHandled = false;
 
@@ -29,7 +29,7 @@ export default function Login() {
 
     const completeGoogleRedirect = async () => {
       try {
-        const result = await getRedirectResult(auth);
+        const result = await getGoogleRedirectResultOnce();
         if (!result?.user) return;
 
         const isNewUser = await ensureGoogleUserProfile(result.user);
@@ -162,7 +162,10 @@ export default function Login() {
 
   const handleGoogleSignIn = async () => {
     try {
-      await signInWithRedirect(auth, googleProvider);
+      const { user, isNewUser, redirected } = await startGoogleSignIn();
+      if (redirected || !user) return;
+      showToast(isNewUser ? 'Account created successfully!' : 'Login successful!', 'success');
+      setGoogleRedirectUserId(user.uid);
     } catch (error) {
       showToast(googleAuthErrorMessage(error, 'sign in'), 'error');
     }

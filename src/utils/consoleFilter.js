@@ -2,6 +2,8 @@ export const suppressBrowserWarnings = () => {
   const originalWarn = console.warn;
   const originalError = console.error;
   const originalLog = console.log;
+  const originalInfo = console.info;
+  const originalDebug = console.debug;
 
   const shouldSuppress = (...args) => {
     const message = args.map(arg => {
@@ -15,7 +17,7 @@ export const suppressBrowserWarnings = () => {
       }
       return String(arg);
     }).join(' ');
-    
+
     const stackTrace = new Error().stack || '';
     const fullMessage = message + ' ' + stackTrace;
 
@@ -26,10 +28,15 @@ export const suppressBrowserWarnings = () => {
       'COOP policy would block',
       'Tracking Prevention blocked access to storage',
       'firebase-vendor',
-      'pollUserCancellation'
+      'pollUserCancellation',
+      'Download the React DevTools',
+      'react-devtools',
+      'WindowMode',
+      'detectAndStoreWindowModeAvailability',
+      'injectApolloEverywhere',
     ];
-    
-    return suppressedPatterns.some(pattern => 
+
+    return suppressedPatterns.some(pattern =>
       fullMessage.includes(pattern)
     );
   };
@@ -52,6 +59,18 @@ export const suppressBrowserWarnings = () => {
     }
   };
 
+  console.info = (...args) => {
+    if (!shouldSuppress(...args)) {
+      originalInfo.apply(console, args);
+    }
+  };
+
+  console.debug = (...args) => {
+    if (!shouldSuppress(...args)) {
+      originalDebug.apply(console, args);
+    }
+  };
+
   window.addEventListener('error', (event) => {
     const message = event.message || String(event);
     if (shouldSuppress(message)) {
@@ -70,3 +89,4 @@ export const suppressBrowserWarnings = () => {
   }, true);
 };
 
+suppressBrowserWarnings();

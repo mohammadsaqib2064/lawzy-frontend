@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { createUserWithEmailAndPassword, getRedirectResult, signInWithRedirect } from 'firebase/auth';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
@@ -9,10 +9,10 @@ import PasswordInput from '../components/ui/PasswordInput';
 import Card from '../components/ui/Card';
 import { useToast } from '../components/ui/Toast';
 import { useAuth } from '../context/AuthContext';
-import { auth, db, googleProvider } from '../firebase';
+import { auth, db } from '../firebase';
 import { validateEmail, validatePassword, validatePasswordMatch, validateLength, LIMITS } from '../utils/validation';
 import api from '../utils/api';
-import { ensureGoogleUserProfile, googleAuthErrorMessage } from '../utils/googleAuth';
+import { ensureGoogleUserProfile, getGoogleRedirectResultOnce, googleAuthErrorMessage, startGoogleSignIn } from '../utils/googleAuth';
 import { X } from 'lucide-react';
 
 let googleRedirectHandled = false;
@@ -42,7 +42,7 @@ export default function Signup() {
 
     const completeGoogleRedirect = async () => {
       try {
-        const result = await getRedirectResult(auth);
+        const result = await getGoogleRedirectResultOnce();
         if (!result?.user) return;
 
         const isNewUser = await ensureGoogleUserProfile(result.user);
@@ -231,7 +231,10 @@ export default function Signup() {
 
   const handleGoogleSignUp = async () => {
     try {
-      await signInWithRedirect(auth, googleProvider);
+      const { user, isNewUser, redirected } = await startGoogleSignIn();
+      if (redirected || !user) return;
+      showToast(isNewUser ? 'Account created successfully!' : 'Login successful!', 'success');
+      setGoogleRedirectUserId(user.uid);
     } catch (error) {
       showToast(googleAuthErrorMessage(error, 'sign up'), 'error');
     }

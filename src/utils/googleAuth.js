@@ -1,7 +1,31 @@
+import { getRedirectResult, signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { auth, db, googleProvider } from '../firebase';
 import api from './api';
 import { LIMITS } from './validation';
+
+let redirectResultPromise = null;
+
+export function getGoogleRedirectResultOnce() {
+  if (!redirectResultPromise) {
+    redirectResultPromise = getRedirectResult(auth);
+  }
+  return redirectResultPromise;
+}
+
+export async function startGoogleSignIn() {
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    const isNewUser = await ensureGoogleUserProfile(result.user);
+    return { user: result.user, isNewUser, redirected: false };
+  } catch (error) {
+    if (error?.code === 'auth/popup-blocked' || error?.code === 'auth/operation-not-supported-in-this-environment') {
+      await signInWithRedirect(auth, googleProvider);
+      return { user: null, isNewUser: false, redirected: true };
+    }
+    throw error;
+  }
+}
 
 const sanitizeString = (value, maxLength = 255) => {
   if (!value || typeof value !== 'string') return '';
